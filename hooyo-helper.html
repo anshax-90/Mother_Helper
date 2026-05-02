@@ -1,0 +1,2904 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#0d0d14"/>
+<title>Hooyo Helper – Mother Assistant</title>
+<link rel="manifest" href="#"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════
+   CSS VARIABLES & THEME SYSTEM
+══════════════════════════════════════════ */
+:root {
+  --pink:      #ff3d9a;
+  --pink-soft: #ff79c6;
+  --pink-pale: rgba(255,61,154,0.12);
+  --purple:    #8b5cf6;
+  --purple-soft:#a78bfa;
+  --purple-pale:rgba(139,92,246,0.12);
+  --grad:      linear-gradient(135deg,#ff3d9a,#8b5cf6);
+  --grad2:     linear-gradient(135deg,#8b5cf6,#ff3d9a);
+
+  /* DARK THEME */
+  --bg:        #0d0d14;
+  --bg2:       #13131f;
+  --bg3:       #1a1a2e;
+  --card:      #16162a;
+  --card2:     #1e1e35;
+  --border:    rgba(255,255,255,0.07);
+  --text:      #f0eeff;
+  --text2:     #9090b0;
+  --text3:     #5a5a7a;
+  --sidebar-w: 240px;
+  --header-h:  64px;
+  --radius:    18px;
+  --shadow:    0 8px 32px rgba(0,0,0,0.4);
+}
+[data-theme="light"] {
+  --bg:    #f4f0ff;
+  --bg2:   #ede8ff;
+  --bg3:   #e6dffe;
+  --card:  #ffffff;
+  --card2: #f8f5ff;
+  --border:rgba(139,92,246,0.12);
+  --text:  #1a1033;
+  --text2: #5a4e7a;
+  --text3: #9988bb;
+  --shadow:0 8px 32px rgba(139,92,246,0.10);
+}
+[data-lang="ar"] { font-family: 'Cairo', sans-serif; direction: rtl; }
+[data-lang="ar"] .sidebar { right:0; left:auto; border-right:none; border-left:1px solid var(--border); }
+[data-lang="ar"] .main-content { margin-right:var(--sidebar-w); margin-left:0; }
+[data-lang="ar"] .sidebar-collapsed .main-content { margin-right:64px; }
+
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition: background .3s, color .3s;
+}
+
+/* ══════════════════════════════════════════
+   SCROLLBAR
+══════════════════════════════════════════ */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--purple); border-radius:3px; }
+
+/* ══════════════════════════════════════════
+   LANDING PAGE
+══════════════════════════════════════════ */
+#landing {
+  min-height:100vh;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+/* Animated background */
+.landing-bg {
+  position:fixed;
+  inset:0;
+  z-index:0;
+  background:var(--bg);
+}
+.orb {
+  position:absolute;
+  border-radius:50%;
+  filter:blur(80px);
+  opacity:0.4;
+  animation:orbFloat 8s ease-in-out infinite;
+}
+.orb1 { width:500px;height:500px;background:var(--purple);top:-150px;left:-150px;animation-delay:0s; }
+.orb2 { width:400px;height:400px;background:var(--pink);bottom:-100px;right:-100px;animation-delay:-3s; }
+.orb3 { width:300px;height:300px;background:#4c1d95;top:40%;left:50%;animation-delay:-5s; }
+@keyframes orbFloat {
+  0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(30px,-30px) scale(1.05);}
+  66%{transform:translate(-20px,20px) scale(0.95);}
+}
+
+/* Particles */
+.particles { position:fixed;inset:0;z-index:1;pointer-events:none; }
+.particle {
+  position:absolute;
+  border-radius:50%;
+  background:var(--pink);
+  animation:particleDrift linear infinite;
+  opacity:0;
+}
+@keyframes particleDrift {
+  0%{opacity:0;transform:translateY(100vh) rotate(0deg);}
+  10%{opacity:0.6;}
+  90%{opacity:0.4;}
+  100%{opacity:0;transform:translateY(-20px) rotate(720deg);}
+}
+
+/* Navbar */
+.land-nav {
+  position:relative;
+  z-index:10;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 40px;
+  backdrop-filter:blur(10px);
+  background:rgba(13,13,20,0.3);
+  border-bottom:1px solid var(--border);
+}
+[data-theme="light"] .land-nav { background:rgba(244,240,255,0.5); }
+.logo-text {
+  font-family:'Playfair Display',serif;
+  font-size:1.8rem;
+  font-weight:900;
+  background:var(--grad);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.nav-actions { display:flex;gap:12px;align-items:center; }
+.lang-select {
+  background:var(--card);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:7px 12px;
+  border-radius:10px;
+  font-size:0.85rem;
+  cursor:pointer;
+  transition:.2s;
+}
+.lang-select:hover { border-color:var(--purple); }
+.theme-toggle-btn {
+  width:40px;height:40px;
+  border-radius:50%;
+  background:var(--card);
+  border:1px solid var(--border);
+  color:var(--text);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:.2s;
+  font-size:1rem;
+}
+.theme-toggle-btn:hover { border-color:var(--pink); color:var(--pink); }
+.btn-nav-login {
+  padding:8px 22px;
+  border-radius:50px;
+  border:1px solid var(--purple);
+  background:transparent;
+  color:var(--purple-soft);
+  font-size:0.9rem;
+  cursor:pointer;
+  transition:.2s;
+}
+.btn-nav-login:hover { background:var(--purple);color:#fff; }
+
+/* Hero */
+.hero {
+  position:relative;
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  flex:1;
+  padding:60px 20px 40px;
+  min-height:80vh;
+}
+.hero-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:var(--pink-pale);
+  border:1px solid rgba(255,61,154,0.25);
+  padding:6px 18px;
+  border-radius:50px;
+  font-size:0.8rem;
+  color:var(--pink-soft);
+  margin-bottom:24px;
+  animation:fadeInDown .8s ease both;
+}
+.hero-badge i { font-size:0.9rem; }
+.hero-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.8rem,7vw,5.5rem);
+  font-weight:900;
+  line-height:1.1;
+  margin-bottom:16px;
+  animation:fadeInDown .9s ease .1s both;
+}
+.hero-title span {
+  background:var(--grad);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-sub {
+  font-size:clamp(1rem,2.5vw,1.25rem);
+  color:var(--text2);
+  max-width:560px;
+  line-height:1.7;
+  margin-bottom:40px;
+  animation:fadeInDown 1s ease .2s both;
+}
+.hero-btns {
+  display:flex;
+  gap:16px;
+  flex-wrap:wrap;
+  justify-content:center;
+  animation:fadeInDown 1.1s ease .3s both;
+}
+.btn-get-started {
+  padding:16px 40px;
+  background:var(--grad);
+  border:none;
+  border-radius:50px;
+  color:#fff;
+  font-size:1rem;
+  font-weight:600;
+  cursor:pointer;
+  box-shadow:0 0 30px rgba(255,61,154,0.4);
+  transition:.3s;
+  position:relative;
+  overflow:hidden;
+}
+.btn-get-started::before {
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#ff79c6,#a78bfa);
+  opacity:0;
+  transition:.3s;
+}
+.btn-get-started:hover { transform:translateY(-2px); box-shadow:0 0 50px rgba(255,61,154,0.6); }
+.btn-get-started:hover::before { opacity:1; }
+.btn-get-started span { position:relative;z-index:1; }
+.btn-login-hero {
+  padding:16px 40px;
+  background:transparent;
+  border:1px solid var(--border);
+  border-radius:50px;
+  color:var(--text);
+  font-size:1rem;
+  cursor:pointer;
+  transition:.3s;
+  backdrop-filter:blur(10px);
+}
+.btn-login-hero:hover { border-color:var(--pink); color:var(--pink); }
+
+/* Floating emoji */
+.hero-emoji {
+  font-size:clamp(3rem,8vw,6rem);
+  margin-bottom:20px;
+  display:block;
+  animation:emojiFloat 3s ease-in-out infinite, fadeInDown .7s ease both;
+}
+@keyframes emojiFloat {
+  0%,100%{transform:translateY(0) rotate(-5deg);}
+  50%{transform:translateY(-15px) rotate(5deg);}
+}
+
+/* Features */
+.features-section {
+  position:relative;
+  z-index:5;
+  padding:80px 40px;
+  max-width:1100px;
+  margin:0 auto;
+}
+.section-title {
+  text-align:center;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem,4vw,2.8rem);
+  font-weight:700;
+  margin-bottom:12px;
+}
+.section-title span {
+  background:var(--grad);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.section-sub {
+  text-align:center;
+  color:var(--text2);
+  margin-bottom:50px;
+  font-size:1rem;
+}
+.features-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:24px;
+}
+.feature-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:32px;
+  transition:.3s;
+  position:relative;
+  overflow:hidden;
+  animation:fadeInUp .6s ease both;
+}
+.feature-card::before {
+  content:'';
+  position:absolute;
+  top:-50%;left:-50%;
+  width:200%;height:200%;
+  background:radial-gradient(circle at center, var(--pink-pale) 0%, transparent 60%);
+  opacity:0;
+  transition:.4s;
+}
+.feature-card:hover { transform:translateY(-6px); border-color:var(--pink); box-shadow:0 20px 60px rgba(255,61,154,0.15); }
+.feature-card:hover::before { opacity:1; }
+.feature-icon {
+  width:56px;height:56px;
+  border-radius:16px;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;
+  margin-bottom:20px;
+  position:relative;z-index:1;
+}
+.feature-card h3 { font-size:1.1rem;font-weight:600;margin-bottom:10px;position:relative;z-index:1; }
+.feature-card p { color:var(--text2);font-size:0.9rem;line-height:1.6;position:relative;z-index:1; }
+
+@keyframes fadeInDown {
+  from{opacity:0;transform:translateY(-20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes fadeInUp {
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ══════════════════════════════════════════
+   AUTH MODAL
+══════════════════════════════════════════ */
+.modal-overlay {
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(8px);
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
+}
+.modal-overlay.active { opacity:1;pointer-events:all; }
+.modal {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:40px;
+  width:90%;
+  max-width:440px;
+  position:relative;
+  transform:translateY(20px) scale(0.97);
+  transition:.3s;
+  box-shadow:0 40px 100px rgba(0,0,0,0.5);
+}
+.modal-overlay.active .modal { transform:translateY(0) scale(1); }
+.modal-close {
+  position:absolute;top:20px;right:20px;
+  width:32px;height:32px;
+  background:var(--bg2);
+  border:none;border-radius:50%;
+  color:var(--text2);
+  cursor:pointer;
+  font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:.2s;
+}
+.modal-close:hover { background:var(--pink);color:#fff; }
+.modal-logo {
+  text-align:center;
+  margin-bottom:24px;
+}
+.modal-logo .logo-text { font-size:2rem; }
+.modal-logo p { color:var(--text2);font-size:0.9rem;margin-top:4px; }
+.tab-row {
+  display:flex;
+  background:var(--bg2);
+  border-radius:12px;
+  padding:4px;
+  margin-bottom:28px;
+}
+.tab-btn {
+  flex:1;
+  padding:10px;
+  border:none;
+  background:transparent;
+  border-radius:9px;
+  color:var(--text2);
+  font-size:0.9rem;
+  cursor:pointer;
+  transition:.2s;
+}
+.tab-btn.active { background:var(--grad);color:#fff;font-weight:600; }
+.form-group { margin-bottom:16px; }
+.form-group label { display:block;font-size:0.85rem;color:var(--text2);margin-bottom:6px; }
+.form-group input, .form-group select {
+  width:100%;
+  padding:13px 16px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:var(--text);
+  font-size:0.95rem;
+  transition:.2s;
+  font-family:inherit;
+}
+.form-group input:focus, .form-group select:focus {
+  outline:none;
+  border-color:var(--purple);
+  box-shadow:0 0 0 3px var(--purple-pale);
+}
+.btn-submit {
+  width:100%;
+  padding:14px;
+  background:var(--grad);
+  border:none;
+  border-radius:12px;
+  color:#fff;
+  font-size:1rem;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:8px;
+  transition:.3s;
+  font-family:inherit;
+}
+.btn-submit:hover { opacity:.9;transform:translateY(-1px); }
+
+/* ══════════════════════════════════════════
+   APP SHELL (POST-LOGIN)
+══════════════════════════════════════════ */
+#app {
+  display:none;
+  min-height:100vh;
+}
+#app.active { display:flex; }
+
+/* Sidebar */
+.sidebar {
+  position:fixed;
+  left:0;top:0;bottom:0;
+  width:var(--sidebar-w);
+  background:var(--card);
+  border-right:1px solid var(--border);
+  z-index:200;
+  display:flex;
+  flex-direction:column;
+  transition:width .3s ease;
+  overflow:hidden;
+}
+.sidebar.collapsed { width:64px; }
+.sidebar-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 16px;
+  border-bottom:1px solid var(--border);
+  min-height:var(--header-h);
+}
+.sidebar-logo {
+  font-family:'Playfair Display',serif;
+  font-size:1.3rem;
+  font-weight:900;
+  background:var(--grad);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  white-space:nowrap;
+  overflow:hidden;
+  transition:opacity .2s;
+}
+.sidebar.collapsed .sidebar-logo { opacity:0;width:0; }
+.sidebar-toggle {
+  width:32px;height:32px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text2);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.85rem;
+  flex-shrink:0;
+  transition:.2s;
+}
+.sidebar-toggle:hover { border-color:var(--pink);color:var(--pink); }
+
+/* User card in sidebar */
+.sidebar-user {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:16px;
+  border-bottom:1px solid var(--border);
+  overflow:hidden;
+}
+.sidebar-avatar {
+  width:40px;height:40px;
+  border-radius:50%;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;
+  flex-shrink:0;
+  color:#fff;
+}
+.sidebar-user-info { overflow:hidden; }
+.sidebar-user-name { font-size:0.9rem;font-weight:600;white-space:nowrap; }
+.sidebar-user-role { font-size:0.75rem;color:var(--text2); }
+
+/* Nav items */
+.sidebar-nav { flex:1;overflow-y:auto;padding:12px 8px; }
+.nav-item {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:12px 12px;
+  border-radius:12px;
+  cursor:pointer;
+  color:var(--text2);
+  transition:.2s;
+  white-space:nowrap;
+  overflow:hidden;
+  margin-bottom:4px;
+  position:relative;
+}
+.nav-item:hover { background:var(--bg2);color:var(--text); }
+.nav-item.active {
+  background:var(--pink-pale);
+  color:var(--pink);
+  border:1px solid rgba(255,61,154,0.2);
+}
+.nav-item i { font-size:1rem;flex-shrink:0;width:20px;text-align:center; }
+.nav-label { font-size:0.88rem;font-weight:500; }
+.sidebar.collapsed .nav-label { display:none; }
+.nav-section-label {
+  font-size:0.7rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  color:var(--text3);
+  padding:12px 12px 6px;
+  text-transform:uppercase;
+}
+.sidebar.collapsed .nav-section-label { display:none; }
+
+/* Sidebar footer */
+.sidebar-footer { padding:12px 8px;border-top:1px solid var(--border); }
+
+/* Main content */
+.main-content {
+  margin-left:var(--sidebar-w);
+  flex:1;
+  transition:margin .3s;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+.sidebar.collapsed ~ .main-content { margin-left:64px; }
+
+/* Top header */
+.top-header {
+  height:var(--header-h);
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 24px;
+  position:sticky;top:0;z-index:100;
+  gap:16px;
+}
+.header-left { display:flex;align-items:center;gap:16px;flex:1; }
+.page-title { font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700; }
+.search-bar {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:8px 16px;
+  min-width:220px;
+  max-width:340px;
+}
+.search-bar i { color:var(--text3);font-size:0.9rem; }
+.search-bar input {
+  background:transparent;
+  border:none;
+  color:var(--text);
+  font-size:0.9rem;
+  outline:none;
+  width:100%;
+  font-family:inherit;
+}
+.header-right { display:flex;align-items:center;gap:12px; }
+.header-btn {
+  width:38px;height:38px;
+  border-radius:10px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  color:var(--text2);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  transition:.2s;
+  font-size:0.9rem;
+}
+.header-btn:hover { border-color:var(--pink);color:var(--pink); }
+.badge {
+  position:absolute;
+  top:-4px;right:-4px;
+  width:16px;height:16px;
+  background:var(--pink);
+  border-radius:50%;
+  font-size:0.6rem;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;
+  font-weight:700;
+}
+.header-avatar {
+  width:38px;height:38px;
+  border-radius:50%;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  color:#fff;
+  font-size:1rem;
+  border:2px solid transparent;
+  transition:.2s;
+}
+.header-avatar:hover { border-color:var(--pink); }
+
+/* Dashboard content */
+.dash-body { padding:28px;flex:1;overflow-y:auto; }
+
+/* Welcome banner */
+.welcome-banner {
+  background:var(--grad);
+  border-radius:var(--radius);
+  padding:28px 32px;
+  margin-bottom:28px;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.welcome-banner::before {
+  content:'';
+  position:absolute;
+  top:-50px;right:-50px;
+  width:200px;height:200px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.1);
+}
+.welcome-banner::after {
+  content:'';
+  position:absolute;
+  bottom:-80px;right:80px;
+  width:160px;height:160px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.07);
+}
+.welcome-text h2 { font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:6px; }
+.welcome-text p { color:rgba(255,255,255,0.8);font-size:0.9rem; }
+.welcome-emoji { font-size:3rem;position:relative;z-index:1; }
+
+/* Stats row */
+.stats-row {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+  margin-bottom:28px;
+}
+.stat-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:22px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  transition:.3s;
+}
+.stat-card:hover { border-color:var(--purple);transform:translateY(-3px);box-shadow:var(--shadow); }
+.stat-icon {
+  width:52px;height:52px;
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;
+  flex-shrink:0;
+}
+.stat-icon.pink  { background:var(--pink-pale);color:var(--pink); }
+.stat-icon.purple{ background:var(--purple-pale);color:var(--purple-soft); }
+.stat-icon.green { background:rgba(16,185,129,0.12);color:#34d399; }
+.stat-icon.orange{ background:rgba(251,146,60,0.12);color:#fb923c; }
+.stat-val { font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700; }
+.stat-lbl { font-size:0.8rem;color:var(--text2);margin-top:2px; }
+
+/* Grid layout */
+.grid-2 { display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px; }
+.grid-3 { display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:28px; }
+@media(max-width:900px) { .grid-2,.grid-3{grid-template-columns:1fr;} .search-bar{min-width:150px;} }
+
+/* Cards */
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.card-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 20px;
+  border-bottom:1px solid var(--border);
+}
+.card-title { font-size:1rem;font-weight:600; }
+.card-body { padding:20px; }
+.view-all {
+  font-size:0.8rem;
+  color:var(--pink);
+  cursor:pointer;
+  border:none;
+  background:none;
+  font-family:inherit;
+  font-weight:500;
+}
+.view-all:hover { text-decoration:underline; }
+
+/* Task items */
+.task-item {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+}
+.task-item:last-child { border-bottom:none; }
+.task-check {
+  width:22px;height:22px;
+  border-radius:6px;
+  border:2px solid var(--border);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:.2s;
+}
+.task-check.done { background:var(--grad);border-color:transparent;color:#fff;font-size:0.7rem; }
+.task-info { flex:1; }
+.task-name { font-size:0.9rem;font-weight:500; }
+.task-name.done-text { text-decoration:line-through;color:var(--text2); }
+.task-time { font-size:0.75rem;color:var(--text3);margin-top:2px; }
+.task-cat {
+  font-size:0.72rem;
+  padding:3px 9px;
+  border-radius:50px;
+}
+.cat-child  { background:var(--pink-pale);color:var(--pink); }
+.cat-home   { background:var(--purple-pale);color:var(--purple-soft); }
+.cat-self   { background:rgba(16,185,129,0.12);color:#34d399; }
+
+/* Progress bars */
+.progress-bar {
+  height:8px;
+  background:var(--bg2);
+  border-radius:4px;
+  overflow:hidden;
+  margin-top:8px;
+}
+.progress-fill {
+  height:100%;
+  border-radius:4px;
+  background:var(--grad);
+  transition:width 1s ease;
+}
+.progress-fill.purple { background:var(--grad2); }
+
+/* Meal planner */
+.meal-row {
+  display:grid;
+  grid-template-columns:80px 1fr;
+  gap:12px;
+  align-items:center;
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+}
+.meal-row:last-child { border-bottom:none; }
+.meal-type { font-size:0.75rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.05em; }
+.meal-name { font-size:0.9rem;font-weight:500; }
+.meal-emoji { font-size:1.2rem;margin-right:8px; }
+
+/* Children */
+.child-card {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:16px;
+  background:var(--card2);
+  border-radius:14px;
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:.2s;
+  border:1px solid var(--border);
+}
+.child-card:hover { border-color:var(--purple);box-shadow:var(--shadow); }
+.child-avatar {
+  width:48px;height:48px;
+  border-radius:50%;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;
+  flex-shrink:0;
+}
+.child-name { font-weight:600;font-size:0.95rem; }
+.child-detail { font-size:0.8rem;color:var(--text2);margin-top:2px; }
+.child-badge {
+  margin-left:auto;
+  background:var(--pink-pale);
+  color:var(--pink);
+  font-size:0.75rem;
+  padding:4px 12px;
+  border-radius:50px;
+}
+
+/* Health tracking chart */
+.chart-bar-group {
+  display:flex;
+  align-items:flex-end;
+  gap:8px;
+  height:80px;
+  margin-top:16px;
+}
+.chart-bar {
+  flex:1;
+  border-radius:6px 6px 0 0;
+  background:var(--grad);
+  transition:height 1s ease;
+  opacity:0.8;
+}
+.chart-bar:nth-child(even) { background:var(--grad2); }
+.chart-labels {
+  display:flex;
+  gap:8px;
+  margin-top:6px;
+}
+.chart-label { flex:1;text-align:center;font-size:0.7rem;color:var(--text3); }
+
+/* Period / Pregnancy tracker */
+.tracker-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+}
+.tracker-row:last-child { border-bottom:none; }
+.tracker-label { font-size:0.85rem;color:var(--text2); }
+.tracker-val { font-size:0.9rem;font-weight:600; }
+.tracker-pill {
+  padding:4px 14px;
+  border-radius:50px;
+  font-size:0.78rem;
+  font-weight:600;
+}
+.pill-pink { background:var(--pink-pale);color:var(--pink); }
+.pill-purple { background:var(--purple-pale);color:var(--purple-soft); }
+.pill-green { background:rgba(16,185,129,0.12);color:#34d399; }
+
+/* ADD button */
+.fab {
+  position:fixed;
+  bottom:28px;right:28px;
+  width:56px;height:56px;
+  border-radius:50%;
+  background:var(--grad);
+  border:none;
+  color:#fff;
+  font-size:1.5rem;
+  cursor:pointer;
+  box-shadow:0 8px 30px rgba(255,61,154,0.5);
+  display:flex;align-items:center;justify-content:center;
+  transition:.3s;
+  z-index:150;
+}
+.fab:hover { transform:scale(1.1) rotate(90deg); }
+
+/* Pages */
+.page { display:none; }
+.page.active { display:block; }
+
+/* ══ CHILDREN PAGE ══ */
+.children-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+}
+.btn-add {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 20px;
+  background:var(--grad);
+  border:none;
+  border-radius:12px;
+  color:#fff;
+  font-size:0.9rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:.2s;
+  font-family:inherit;
+}
+.btn-add:hover { opacity:.9;transform:translateY(-1px); }
+
+/* ══ MEALS PAGE ══ */
+.meal-tabs {
+  display:flex;
+  gap:8px;
+  margin-bottom:20px;
+}
+.meal-tab {
+  padding:8px 20px;
+  border-radius:50px;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--text2);
+  font-size:0.85rem;
+  cursor:pointer;
+  transition:.2s;
+  font-family:inherit;
+}
+.meal-tab.active { background:var(--grad);color:#fff;border-color:transparent; }
+
+/* ══ HEALTH PAGE ══ */
+.health-metrics {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:16px;
+  margin-bottom:24px;
+}
+.metric-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  text-align:center;
+  transition:.2s;
+}
+.metric-card:hover { border-color:var(--pink); }
+.metric-num { font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+.metric-name { font-size:0.8rem;color:var(--text2);margin-top:4px; }
+
+/* ══ SETTINGS ══ */
+.settings-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 0;
+  border-bottom:1px solid var(--border);
+}
+.settings-row:last-child { border-bottom:none; }
+.settings-label h4 { font-size:0.95rem;font-weight:500; }
+.settings-label p { font-size:0.8rem;color:var(--text2);margin-top:2px; }
+.toggle-switch {
+  width:48px;height:26px;
+  background:var(--bg2);
+  border-radius:13px;
+  position:relative;
+  cursor:pointer;
+  transition:.3s;
+  border:1px solid var(--border);
+}
+.toggle-switch.on { background:var(--grad); }
+.toggle-knob {
+  position:absolute;
+  top:3px;left:3px;
+  width:18px;height:18px;
+  background:#fff;
+  border-radius:50%;
+  transition:.3s;
+}
+.toggle-switch.on .toggle-knob { left:25px; }
+
+/* Notification toast */
+.toast {
+  position:fixed;
+  bottom:100px;
+  right:28px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-left:4px solid var(--pink);
+  border-radius:14px;
+  padding:14px 20px;
+  min-width:260px;
+  z-index:500;
+  transform:translateX(120%);
+  transition:.4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:var(--shadow);
+}
+.toast.show { transform:translateX(0); }
+.toast-title { font-weight:600;font-size:0.9rem; }
+.toast-msg { font-size:0.8rem;color:var(--text2);margin-top:3px; }
+
+/* RESPONSIVE */
+@media(max-width:768px) {
+  :root { --sidebar-w:0px; }
+  .sidebar { transform:translateX(-240px);width:240px; }
+  .sidebar.mobile-open { transform:translateX(0); }
+  .main-content { margin-left:0!important; }
+  .land-nav { padding:16px 20px; }
+  .hero { padding:40px 20px; }
+  .features-section { padding:50px 20px; }
+  .dash-body { padding:16px; }
+  .stats-row { grid-template-columns:1fr 1fr; }
+  .welcome-banner { padding:20px; }
+  .welcome-emoji { font-size:2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LANDING PAGE
+══════════════════════════════════════ -->
+<div id="landing">
+  <div class="landing-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="particles" id="particles"></div>
+
+  <!-- Nav -->
+  <nav class="land-nav">
+    <div class="logo-text">Hooyo Helper</div>
+    <div class="nav-actions">
+      <select class="lang-select" id="langSelect" onchange="setLang(this.value)">
+        <option value="en">🇺🇸 English</option>
+        <option value="so">🇸🇴 Soomaali</option>
+        <option value="ar">🇸🇦 العربية</option>
+      </select>
+      <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle theme">
+        <i class="fas fa-moon" id="themeIcon"></i>
+      </button>
+      <button class="btn-nav-login" onclick="openModal('login')" data-t="login">Login</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <span class="hero-emoji">🤱</span>
+    <div class="hero-badge"><i class="fas fa-heart"></i> <span data-t="heroBadge">Smart Assistant for Mothers</span></div>
+    <h1 class="hero-title" data-t="heroTitle">Your <span>Daily Companion</span><br>for Motherhood</h1>
+    <p class="hero-sub" data-t="heroSub">Manage your children, health, meals, and self-care — all in one beautiful app designed for the modern mother.</p>
+    <div class="hero-btns">
+      <button class="btn-get-started" onclick="openModal('register')">
+        <span><i class="fas fa-rocket"></i> <span data-t="getStarted">Get Started</span></span>
+      </button>
+      <button class="btn-login-hero" onclick="openModal('login')">
+        <i class="fas fa-sign-in-alt"></i> <span data-t="login">Login</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features-section">
+    <h2 class="section-title" data-t="featTitle">Everything You <span>Need</span></h2>
+    <p class="section-sub" data-t="featSub">Powerful tools crafted with love for every mother</p>
+    <div class="features-grid">
+      <div class="feature-card" style="animation-delay:.1s">
+        <div class="feature-icon">👶</div>
+        <h3 data-t="f1Title">Child Management</h3>
+        <p data-t="f1Desc">Track school days, activities, sleep, and health notes for each child.</p>
+      </div>
+      <div class="feature-card" style="animation-delay:.2s">
+        <div class="feature-icon">🥗</div>
+        <h3 data-t="f2Title">Meal Planner</h3>
+        <p data-t="f2Desc">Plan breakfast, lunch, and dinner for you and your family with ease.</p>
+      </div>
+      <div class="feature-card" style="animation-delay:.3s">
+        <div class="feature-icon">💊</div>
+        <h3 data-t="f3Title">Health Tracking</h3>
+        <p data-t="f3Desc">Log symptoms, medications, and doctor notes for mother and children.</p>
+      </div>
+      <div class="feature-card" style="animation-delay:.4s">
+        <div class="feature-icon">🌸</div>
+        <h3 data-t="f4Title">Period & Pregnancy</h3>
+        <p data-t="f4Desc">Track cycles, pregnancy weeks, and breastfeeding milestones.</p>
+      </div>
+      <div class="feature-card" style="animation-delay:.5s">
+        <div class="feature-icon">✅</div>
+        <h3 data-t="f5Title">Daily Tasks</h3>
+        <p data-t="f5Desc">Create and manage time-based reminders for childcare, home, and self.</p>
+      </div>
+      <div class="feature-card" style="animation-delay:.6s">
+        <div class="feature-icon">💆</div>
+        <h3 data-t="f6Title">Self-Care</h3>
+        <p data-t="f6Desc">Take care of your mental and physical health with personal routines.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════
+     AUTH MODAL
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    <div class="modal-logo">
+      <div class="logo-text">Hooyo Helper</div>
+      <p data-t="modalSub">Your motherhood companion 🤱</p>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')" data-t="login">Login</button>
+      <button class="tab-btn" id="tabReg" onclick="switchTab('register')" data-t="register">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="formLogin">
+      <div class="form-group">
+        <label data-t="email">Email</label>
+        <input type="email" id="loginEmail" placeholder="mother@example.com"/>
+      </div>
+      <div class="form-group">
+        <label data-t="password">Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••"/>
+      </div>
+      <button class="btn-submit" onclick="doLogin()" data-t="login">Login</button>
+    </div>
+
+    <!-- Register Form -->
+    <div id="formRegister" style="display:none">
+      <div class="form-group">
+        <label data-t="fullName">Full Name</label>
+        <input type="text" id="regName" placeholder="Hooyo Fadumo"/>
+      </div>
+      <div class="form-group">
+        <label data-t="email">Email</label>
+        <input type="email" id="regEmail" placeholder="mother@example.com"/>
+      </div>
+      <div class="form-group">
+        <label data-t="password">Password</label>
+        <input type="password" id="regPass" placeholder="••••••••"/>
+      </div>
+      <div class="form-group">
+        <label data-t="language">Language</label>
+        <select id="regLang" onchange="setLang(this.value)">
+          <option value="en">English</option>
+          <option value="so">Soomaali</option>
+          <option value="ar">العربية</option>
+        </select>
+      </div>
+      <button class="btn-submit" onclick="doRegister()" data-t="createAccount">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">Hooyo</div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">🤱</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sidebarName">Hooyo</div>
+        <div class="sidebar-user-role" data-t="mother">Mother</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label" data-t="main">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard')"><i class="fas fa-th-large"></i><span class="nav-label" data-t="dashboard">Dashboard</span></div>
+      <div class="nav-item" onclick="showPage('children')"><i class="fas fa-child"></i><span class="nav-label" data-t="children">Children</span></div>
+      <div class="nav-item" onclick="showPage('tasks')"><i class="fas fa-check-circle"></i><span class="nav-label" data-t="tasks">Tasks</span></div>
+      <div class="nav-item" onclick="showPage('meals')"><i class="fas fa-utensils"></i><span class="nav-label" data-t="meals">Meal Planner</span></div>
+      <div class="nav-section-label" data-t="health">Health</div>
+      <div class="nav-item" onclick="showPage('health')"><i class="fas fa-heartbeat"></i><span class="nav-label" data-t="healthTrack">Health Tracking</span></div>
+      <div class="nav-item" onclick="showPage('pregnancy')"><i class="fas fa-baby"></i><span class="nav-label" data-t="pregnancyTrack">Pregnancy & Period</span></div>
+      <div class="nav-section-label" data-t="personal">Personal</div>
+      <div class="nav-item" onclick="showPage('selfcare')"><i class="fas fa-spa"></i><span class="nav-label" data-t="selfCare">Self-Care</span></div>
+      <div class="nav-item" onclick="showPage('settings')"><i class="fas fa-cog"></i><span class="nav-label" data-t="settings">Settings</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="nav-item" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i><span class="nav-label" data-t="logout">Logout</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="header-left">
+        <button class="sidebar-toggle" onclick="toggleSidebar()" style="display:none" id="mobileSidebarBtn"><i class="fas fa-bars"></i></button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search..."/>
+      </div>
+      <div class="header-right">
+        <select class="lang-select" onchange="setLang(this.value)" id="appLangSelect">
+          <option value="en">🇺🇸 EN</option>
+          <option value="so">🇸🇴 SO</option>
+          <option value="ar">🇸🇦 AR</option>
+        </select>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">
+          <i class="fas fa-moon" id="themeIcon2"></i>
+        </button>
+        <button class="header-btn">
+          <i class="fas fa-bell"></i>
+          <span class="badge">3</span>
+        </button>
+        <div class="header-avatar" onclick="showPage('settings')">🤱</div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD BODY -->
+    <div class="dash-body">
+
+      <!-- ══ DASHBOARD PAGE ══ -->
+      <div id="page-dashboard" class="page active">
+        <!-- Welcome -->
+        <div class="welcome-banner">
+          <div class="welcome-text">
+            <h2 id="welcomeMsg">Good morning, Hooyo! 🌅</h2>
+            <p data-t="welcomeSub">You have 4 tasks today. Keep going, you're doing amazing!</p>
+          </div>
+          <div class="welcome-emoji">🌸</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon pink"><i class="fas fa-child"></i></div>
+            <div><div class="stat-val">3</div><div class="stat-lbl" data-t="children">Children</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-check"></i></div>
+            <div><div class="stat-val">7</div><div class="stat-lbl" data-t="tasksDone">Tasks Done</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-utensils"></i></div>
+            <div><div class="stat-val">3</div><div class="stat-lbl" data-t="mealsToday">Meals Today</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="fas fa-heartbeat"></i></div>
+            <div><div class="stat-val">72</div><div class="stat-lbl">BPM</div></div>
+          </div>
+        </div>
+
+        <!-- Grid -->
+        <div class="grid-2">
+          <!-- Today's Tasks -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title" data-t="todayTasks">Today's Tasks</span>
+              <button class="view-all" onclick="showPage('tasks')" data-t="viewAll">View All</button>
+            </div>
+            <div class="card-body">
+              <div class="task-item">
+                <div class="task-check done"><i class="fas fa-check"></i></div>
+                <div class="task-info">
+                  <div class="task-name done-text">School drop-off – Layla</div>
+                  <div class="task-time">7:30 AM</div>
+                </div>
+                <span class="task-cat cat-child" data-t="catChild">Child</span>
+              </div>
+              <div class="task-item">
+                <div class="task-check" onclick="this.classList.toggle('done');this.innerHTML=this.classList.contains('done')?'<i class=\'fas fa-check\'></i>':''"></div>
+                <div class="task-info">
+                  <div class="task-name">Doctor appointment – Adam</div>
+                  <div class="task-time">10:00 AM</div>
+                </div>
+                <span class="task-cat cat-child" data-t="catChild">Child</span>
+              </div>
+              <div class="task-item">
+                <div class="task-check" onclick="this.classList.toggle('done');this.innerHTML=this.classList.contains('done')?'<i class=\'fas fa-check\'></i>':''"></div>
+                <div class="task-info">
+                  <div class="task-name">Cook lunch for family</div>
+                  <div class="task-time">12:00 PM</div>
+                </div>
+                <span class="task-cat cat-home" data-t="catHome">Home</span>
+              </div>
+              <div class="task-item">
+                <div class="task-check" onclick="this.classList.toggle('done');this.innerHTML=this.classList.contains('done')?'<i class=\'fas fa-check\'></i>':''"></div>
+                <div class="task-info">
+                  <div class="task-name">Yoga – 20 min</div>
+                  <div class="task-time">5:00 PM</div>
+                </div>
+                <span class="task-cat cat-self" data-t="catSelf">Self</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meals -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title" data-t="todayMeals">Today's Meals</span>
+              <button class="view-all" onclick="showPage('meals')" data-t="viewAll">View All</button>
+            </div>
+            <div class="card-body">
+              <div class="meal-row">
+                <div class="meal-type" data-t="breakfast">Breakfast</div>
+                <div><span class="meal-emoji">🥣</span><span class="meal-name">Oats & Berries</span></div>
+              </div>
+              <div class="meal-row">
+                <div class="meal-type" data-t="lunch">Lunch</div>
+                <div><span class="meal-emoji">🍲</span><span class="meal-name">Canjeero & Hilib</span></div>
+              </div>
+              <div class="meal-row">
+                <div class="meal-type" data-t="dinner">Dinner</div>
+                <div><span class="meal-emoji">🍛</span><span class="meal-name">Rice & Vegetables</span></div>
+              </div>
+              <div class="meal-row">
+                <div class="meal-type" data-t="snack">Snack</div>
+                <div><span class="meal-emoji">🍎</span><span class="meal-name">Apple & Nuts</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Children summary -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title" data-t="myChildren">My Children</span>
+              <button class="view-all" onclick="showPage('children')" data-t="viewAll">View All</button>
+            </div>
+            <div class="card-body">
+              <div class="child-card">
+                <div class="child-avatar">👦</div>
+                <div><div class="child-name">Adam</div><div class="child-detail">Age 8 · School day</div></div>
+                <span class="child-badge">Healthy</span>
+              </div>
+              <div class="child-card">
+                <div class="child-avatar">👧</div>
+                <div><div class="child-name">Layla</div><div class="child-detail">Age 5 · Rest day</div></div>
+                <span class="child-badge">Healthy</span>
+              </div>
+              <div class="child-card">
+                <div class="child-avatar">🍼</div>
+                <div><div class="child-name">Baby Yusuf</div><div class="child-detail">Age 6mo · Home</div></div>
+                <span class="child-badge">Breastfed</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Health overview -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title" data-t="healthOverview">Health Overview</span>
+              <button class="view-all" onclick="showPage('health')" data-t="viewAll">View All</button>
+            </div>
+            <div class="card-body">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="font-size:.85rem;color:var(--text2)" data-t="sleepQuality">Sleep Quality</span>
+                  <span style="font-size:.85rem;font-weight:600;color:var(--pink)">80%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+              </div>
+              <div style="margin-top:16px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="font-size:.85rem;color:var(--text2)" data-t="hydration">Hydration</span>
+                  <span style="font-size:.85rem;font-weight:600;color:var(--purple-soft)">65%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill purple" style="width:65%"></div></div>
+              </div>
+              <div style="margin-top:16px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="font-size:.85rem;color:var(--text2)" data-t="mentalWellness">Mental Wellness</span>
+                  <span style="font-size:.85rem;font-weight:600;color:var(--pink)">90%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+              </div>
+              <div class="chart-bar-group">
+                <div class="chart-bar" style="height:50%"></div>
+                <div class="chart-bar" style="height:70%"></div>
+                <div class="chart-bar" style="height:60%"></div>
+                <div class="chart-bar" style="height:80%"></div>
+                <div class="chart-bar" style="height:65%"></div>
+                <div class="chart-bar" style="height:90%"></div>
+                <div class="chart-bar" style="height:75%"></div>
+              </div>
+              <div class="chart-labels">
+                <span class="chart-label">M</span><span class="chart-label">T</span>
+                <span class="chart-label">W</span><span class="chart-label">T</span>
+                <span class="chart-label">F</span><span class="chart-label">S</span>
+                <span class="chart-label">S</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /dashboard page -->
+
+      <!-- ══ CHILDREN PAGE ══ -->
+      <div id="page-children" class="page">
+        <div class="children-header">
+          <h2 data-t="children">Children</h2>
+          <button class="btn-add" onclick="showToast('Feature coming soon!','Add child form will open')"><i class="fas fa-plus"></i> <span data-t="addChild">Add Child</span></button>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-body" style="text-align:center;padding:32px">
+              <div style="font-size:4rem;margin-bottom:16px">👦</div>
+              <h3 style="font-size:1.2rem;margin-bottom:4px">Adam</h3>
+              <p style="color:var(--text2);font-size:.85rem;margin-bottom:20px">Age 8 · Male</p>
+              <div>
+                <div class="tracker-row"><span class="tracker-label" data-t="status">Status</span><span class="tracker-pill pill-green">School</span></div>
+                <div class="tracker-row"><span class="tracker-label" data-t="sleep">Sleep</span><span class="tracker-val">9h 30m</span></div>
+                <div class="tracker-row"><span class="tracker-label" data-t="activity">Activity</span><span class="tracker-val">Outdoor</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body" style="text-align:center;padding:32px">
+              <div style="font-size:4rem;margin-bottom:16px">👧</div>
+              <h3 style="font-size:1.2rem;margin-bottom:4px">Layla</h3>
+              <p style="color:var(--text2);font-size:.85rem;margin-bottom:20px">Age 5 · Female</p>
+              <div>
+                <div class="tracker-row"><span class="tracker-label" data-t="status">Status</span><span class="tracker-pill pill-purple">Rest</span></div>
+                <div class="tracker-row"><span class="tracker-label" data-t="sleep">Sleep</span><span class="tracker-val">10h 00m</span></div>
+                <div class="tracker-row"><span class="tracker-label" data-t="activity">Activity</span><span class="tracker-val">Home</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body" style="text-align:center;padding:32px">
+              <div style="font-size:4rem;margin-bottom:16px">🍼</div>
+              <h3 style="font-size:1.2rem;margin-bottom:4px">Baby Yusuf</h3>
+              <p style="color:var(--text2);font-size:.85rem;margin-bottom:20px">6 months · Male</p>
+              <div>
+                <div class="tracker-row"><span class="tracker-label" data-t="status">Status</span><span class="tracker-pill pill-pink">Infant</span></div>
+                <div class="tracker-row"><span class="tracker-label" data-t="sleep">Sleep</span><span class="tracker-val">14h avg</span></div>
+                <div class="tracker-row"><span class="tracker-label">Feeding</span><span class="tracker-val">Breastfed</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TASKS PAGE ══ -->
+      <div id="page-tasks" class="page">
+        <div class="children-header">
+          <h2 data-t="tasks">Tasks & Reminders</h2>
+          <button class="btn-add" onclick="showToast('','New task added!')"><i class="fas fa-plus"></i> <span data-t="addTask">Add Task</span></button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title" data-t="todayTasks">Today</span></div>
+            <div class="card-body" id="tasksToday">
+              <div class="task-item">
+                <div class="task-check done"><i class="fas fa-check"></i></div>
+                <div class="task-info"><div class="task-name done-text">School drop-off</div><div class="task-time">7:30 AM</div></div>
+                <span class="task-cat cat-child">Child</span>
+              </div>
+              <div class="task-item">
+                <div class="task-check" onclick="toggleTask(this)"></div>
+                <div class="task-info"><div class="task-name">Groceries</div><div class="task-time">9:00 AM</div></div>
+                <span class="task-cat cat-home">Home</span>
+              </div>
+              <div class="task-item">
+                <div class="task-check" onclick="toggleTask(this)"></div>
+                <div class="task-info"><div class="task-name">Doctor – Adam</div><div class="task-time">10:00 AM</div></div>
+                <span class="task-cat cat-child">Child</span>
+              </div>
+              <div class="task-item">
+                <div class="task-check" onclick="toggleTask(this)"></div>
+                <div class="task-info"><div class="task-name">Yoga session</div><div class="task-time">5:00 PM</div></div>
+                <span class="task-cat cat-self">Self</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Upcoming</span></div>
+            <div class="card-body">
+              <div class="task-item">
+                <div class="task-check"></div>
+                <div class="task-info"><div class="task-name">Parents evening – Layla</div><div class="task-time">Tomorrow 3:00 PM</div></div>
+                <span class="task-cat cat-child">Child</span>
+              </div>
+              <div class="task-item">
+                <div class="task-check"></div>
+                <div class="task-info"><div class="task-name">Prenatal checkup</div><div class="task-time">Fri 11:00 AM</div></div>
+                <span class="task-cat cat-self">Self</span>
+              </div>
+              <div class="task-item">
+                <div class="task-check"></div>
+                <div class="task-info"><div class="task-name">Deep clean home</div><div class="task-time">Sat 9:00 AM</div></div>
+                <span class="task-cat cat-home">Home</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ MEALS PAGE ══ -->
+      <div id="page-meals" class="page">
+        <div class="children-header">
+          <h2 data-t="meals">Meal Planner</h2>
+          <button class="btn-add" onclick="showToast('','Meal added!')"><i class="fas fa-plus"></i> Add Meal</button>
+        </div>
+        <div class="meal-tabs">
+          <button class="meal-tab active" onclick="mealTab(this,'child')">👶 Child</button>
+          <button class="meal-tab" onclick="mealTab(this,'mother')">👩 Mother</button>
+          <button class="meal-tab" onclick="mealTab(this,'family')">👨‍👩‍👧 Family</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Today – Monday</span></div>
+            <div class="card-body">
+              <div class="meal-row"><div class="meal-type" data-t="breakfast">Breakfast</div><div><span class="meal-emoji">🥣</span>Oats & milk</div></div>
+              <div class="meal-row"><div class="meal-type" data-t="lunch">Lunch</div><div><span class="meal-emoji">🍲</span>Canjeero & Hilib</div></div>
+              <div class="meal-row"><div class="meal-type" data-t="snack">Snack</div><div><span class="meal-emoji">🍌</span>Banana & dates</div></div>
+              <div class="meal-row"><div class="meal-type" data-t="dinner">Dinner</div><div><span class="meal-emoji">🍛</span>Rice & veggies</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Tomorrow – Tuesday</span></div>
+            <div class="card-body">
+              <div class="meal-row"><div class="meal-type" data-t="breakfast">Breakfast</div><div><span class="meal-emoji">🍳</span>Eggs & bread</div></div>
+              <div class="meal-row"><div class="meal-type" data-t="lunch">Lunch</div><div><span class="meal-emoji">🥗</span>Vegetable soup</div></div>
+              <div class="meal-row"><div class="meal-type" data-t="snack">Snack</div><div><span class="meal-emoji">🍎</span>Apple & almond butter</div></div>
+              <div class="meal-row"><div class="meal-type" data-t="dinner">Dinner</div><div><span class="meal-emoji">🐟</span>Grilled fish & salad</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ HEALTH PAGE ══ -->
+      <div id="page-health" class="page">
+        <div class="children-header">
+          <h2 data-t="healthTrack">Health Tracking</h2>
+          <button class="btn-add" onclick="showToast('','Health log added!')"><i class="fas fa-plus"></i> Add Log</button>
+        </div>
+        <div class="health-metrics">
+          <div class="metric-card"><div class="metric-num">72</div><div class="metric-name">Heart Rate BPM</div></div>
+          <div class="metric-card"><div class="metric-num">98.4°</div><div class="metric-name">Temperature</div></div>
+          <div class="metric-card"><div class="metric-num">8h</div><div class="metric-name" data-t="sleep">Sleep</div></div>
+          <div class="metric-card"><div class="metric-num">2.4L</div><div class="metric-name" data-t="hydration">Hydration</div></div>
+          <div class="metric-card"><div class="metric-num">120/80</div><div class="metric-name">Blood Pressure</div></div>
+          <div class="metric-card"><div class="metric-num">😊 8</div><div class="metric-name">Mood Score</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Mother's Log</span></div>
+            <div class="card-body">
+              <div class="tracker-row"><span class="tracker-label">Vitamins</span><span class="tracker-pill pill-green">Taken ✓</span></div>
+              <div class="tracker-row"><span class="tracker-label">Exercise</span><span class="tracker-val">Yoga 20min</span></div>
+              <div class="tracker-row"><span class="tracker-label">Symptoms</span><span class="tracker-val">None</span></div>
+              <div class="tracker-row"><span class="tracker-label">Medications</span><span class="tracker-pill pill-pink">Iron + Folic</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Children's Log</span></div>
+            <div class="card-body">
+              <div class="tracker-row"><span class="tracker-label">Adam</span><span class="tracker-pill pill-green">Healthy</span></div>
+              <div class="tracker-row"><span class="tracker-label">Layla</span><span class="tracker-pill pill-pink">Mild cold</span></div>
+              <div class="tracker-row"><span class="tracker-label">Baby Yusuf</span><span class="tracker-pill pill-green">Healthy</span></div>
+              <div class="tracker-row"><span class="tracker-label">Layla – Meds</span><span class="tracker-val">Paracetamol</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PREGNANCY PAGE ══ -->
+      <div id="page-pregnancy" class="page">
+        <div class="children-header">
+          <h2 data-t="pregnancyTrack">Pregnancy & Period</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">🤰 Pregnancy Tracker</span></div>
+            <div class="card-body">
+              <div style="text-align:center;padding:20px 0">
+                <div style="font-size:3.5rem;margin-bottom:12px">🤰</div>
+                <div style="font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:700;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Week 24</div>
+                <p style="color:var(--text2);margin-top:6px">2nd Trimester · 16 weeks remaining</p>
+                <div class="progress-bar" style="margin-top:16px"><div class="progress-fill" style="width:60%"></div></div>
+                <p style="font-size:.8rem;color:var(--text3);margin-top:6px">60% complete</p>
+              </div>
+              <div class="tracker-row"><span class="tracker-label">Due Date</span><span class="tracker-val">Aug 15, 2026</span></div>
+              <div class="tracker-row"><span class="tracker-label">Last Checkup</span><span class="tracker-val">Apr 22</span></div>
+              <div class="tracker-row"><span class="tracker-label">Baby Weight</span><span class="tracker-val">~600g</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🌙 Period Tracker</span></div>
+            <div class="card-body">
+              <div class="tracker-row"><span class="tracker-label">Last Period</span><span class="tracker-val">Mar 1</span></div>
+              <div class="tracker-row"><span class="tracker-label">Cycle Length</span><span class="tracker-val">28 days</span></div>
+              <div class="tracker-row"><span class="tracker-label">Next Expected</span><span class="tracker-pill pill-pink">May 12</span></div>
+              <div class="tracker-row"><span class="tracker-label">Flow</span><span class="tracker-val">Normal</span></div>
+              <div class="tracker-row"><span class="tracker-label">Ovulation</span><span class="tracker-pill pill-purple">Apr 28</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🤱 Breastfeeding</span></div>
+            <div class="card-body">
+              <div class="tracker-row"><span class="tracker-label">Baby</span><span class="tracker-val">Yusuf (6mo)</span></div>
+              <div class="tracker-row"><span class="tracker-label">Today's feeds</span><span class="tracker-pill pill-green">6 feeds</span></div>
+              <div class="tracker-row"><span class="tracker-label">Avg duration</span><span class="tracker-val">15 min</span></div>
+              <div class="tracker-row"><span class="tracker-label">Total today</span><span class="tracker-val">90 min</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SELF-CARE PAGE ══ -->
+      <div id="page-selfcare" class="page">
+        <div class="children-header">
+          <h2 data-t="selfCare">Self-Care</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">💆 Mental Health</span></div>
+            <div class="card-body">
+              <div class="tracker-row"><span class="tracker-label">Today's mood</span><span style="font-size:1.5rem">😊</span></div>
+              <div class="tracker-row"><span class="tracker-label">Stress level</span><span class="tracker-pill pill-green">Low</span></div>
+              <div class="tracker-row"><span class="tracker-label">Meditation</span><span class="tracker-val">10 min ✓</span></div>
+              <div class="tracker-row"><span class="tracker-label">Journal</span><span class="tracker-pill pill-purple">Written</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🏋️ Physical</span></div>
+            <div class="card-body">
+              <div class="tracker-row"><span class="tracker-label">Exercise</span><span class="tracker-val">Yoga · 20min</span></div>
+              <div class="tracker-row"><span class="tracker-label">Steps</span><span class="tracker-val">4,200</span></div>
+              <div class="tracker-row"><span class="tracker-label">Calories</span><span class="tracker-val">1,850 kcal</span></div>
+              <div class="tracker-row"><span class="tracker-label">Water</span><span class="tracker-pill pill-green">2.4L ✓</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SETTINGS PAGE ══ -->
+      <div id="page-settings" class="page">
+        <h2 style="margin-bottom:24px" data-t="settings">Settings</h2>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title" data-t="profile">Profile</span></div>
+            <div class="card-body">
+              <div style="text-align:center;margin-bottom:24px">
+                <div style="width:80px;height:80px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 12px">🤱</div>
+                <div style="font-weight:600" id="profileName">Hooyo Fadumo</div>
+                <div style="font-size:.85rem;color:var(--text2)" id="profileEmail">hooyo@example.com</div>
+              </div>
+              <div class="form-group"><label data-t="fullName">Full Name</label><input type="text" id="pName" value="Hooyo Fadumo"/></div>
+              <div class="form-group"><label data-t="email">Email</label><input type="email" id="pEmail" value="hooyo@example.com"/></div>
+              <button class="btn-submit" onclick="saveProfile()">Save Changes</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Preferences</span></div>
+            <div class="card-body">
+              <div class="settings-row">
+                <div class="settings-label">
+                  <h4 data-t="darkMode">Dark Mode</h4>
+                  <p>Switch between light and dark</p>
+                </div>
+                <div class="toggle-switch on" id="themeToggle" onclick="toggleTheme()">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">
+                  <h4>Notifications</h4>
+                  <p>Task & medication reminders</p>
+                </div>
+                <div class="toggle-switch on" onclick="this.classList.toggle('on')">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">
+                  <h4 data-t="language">Language</h4>
+                  <p>Choose your language</p>
+                </div>
+                <select class="lang-select" onchange="setLang(this.value)">
+                  <option value="en">English</option>
+                  <option value="so">Soomaali</option>
+                  <option value="ar">العربية</option>
+                </select>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">
+                  <h4>Change Password</h4>
+                  <p>Update your password</p>
+                </div>
+                <button class="btn-nav-login">Change</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dash-body -->
+  </div><!-- /main-content -->
+
+  <button class="fab" onclick="showToast('✨ Quick Add','What would you like to add?')">
+    <i class="fas fa-plus"></i>
+  </button>
+</div><!-- /app -->
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-title" id="toastTitle">Notification</div>
+  <div class="toast-msg" id="toastMsg">Message here</div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// TRANSLATIONS
+// ══════════════════════════════════════
+const T = {
+  en: {
+    login:'Login', register:'Register', getStarted:'Get Started',
+    heroTitle:'Your Daily Companion for Motherhood',
+    heroSub:'Manage your children, health, meals, and self-care — all in one beautiful app.',
+    herobadge:'Smart Assistant for Mothers',
+    featTitle:'Everything You Need', featSub:'Powerful tools crafted with love for every mother',
+    f1Title:'Child Management', f1Desc:'Track school days, activities, sleep, and health notes for each child.',
+    f2Title:'Meal Planner', f2Desc:'Plan breakfast, lunch, and dinner for you and your family.',
+    f3Title:'Health Tracking', f3Desc:'Log symptoms, medications, and doctor notes.',
+    f4Title:'Period & Pregnancy', f4Desc:'Track cycles, pregnancy weeks, and breastfeeding milestones.',
+    f5Title:'Daily Tasks', f5Desc:'Create and manage time-based reminders.',
+    f6Title:'Self-Care', f6Desc:'Take care of your mental and physical health.',
+    dashboard:'Dashboard', children:'Children', tasks:'Tasks', meals:'Meal Planner',
+    health:'Health', healthTrack:'Health Tracking', pregnancyTrack:'Pregnancy & Period',
+    selfCare:'Self-Care', settings:'Settings', logout:'Logout',
+    mother:'Mother', main:'Main', personal:'Personal',
+    todayTasks:"Today's Tasks", todayMeals:"Today's Meals", myChildren:'My Children',
+    healthOverview:'Health Overview', viewAll:'View All',
+    catChild:'Child', catHome:'Home', catSelf:'Self',
+    breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner', snack:'Snack',
+    sleepQuality:'Sleep Quality', hydration:'Hydration', mentalWellness:'Mental Wellness',
+    tasksDone:'Tasks Done', mealsToday:'Meals Today',
+    status:'Status', sleep:'Sleep', activity:'Activity',
+    addChild:'Add Child', addTask:'Add Task',
+    email:'Email', password:'Password', fullName:'Full Name', language:'Language',
+    createAccount:'Create Account', modalSub:'Your motherhood companion 🤱',
+    welcomeSub:"You have 4 tasks today. Keep going, you're doing amazing!",
+    profile:'Profile', darkMode:'Dark Mode',
+  },
+  so: {
+    login:'Gal', register:'Diiwaan geli', getStarted:'Bilow',
+    heroTitle:'Saaxiibkaaga Maalinlaha Ah ee Hooyada',
+    heroSub:'Maamul caruurta, caafimaadka, cuntada iyo daryeelka nafta — dhammaan meel xagga ah.',
+    heroBadge:'Kaaliyaha Xeel ah ee Hooyo',
+    featTitle:'Wax Kasta oo Aad u Baahato', featSub:'Qalab xooggan oo jacayl lagu sameeyay hooyo kasta',
+    f1Title:'Maareynta Carruurta', f1Desc:'Raac maalin dugsiga, hawlaha, hurda, iyo xasuusaadka caafimaadka.',
+    f2Title:'Qorshaynta Cuntada', f2Desc:'Qorshee quraaca, qado iyo casho adiga iyo qoyskaaga.',
+    f3Title:'Raacaadka Caafimaadka', f3Desc:'Diiwaan gelinta xaaladaha, daawada iyo qoraalada dhakhtarka.',
+    f4Title:'Xilliga Caadada & Uur', f4Desc:'Raac wareegyada, todobadaha uurka iyo shiidashada naasaha.',
+    f5Title:'Hawlaha Maalinlaha', f5Desc:'Samee xusuusaad wakhtiga ku salaysan.',
+    f6Title:'Daryeelka Nafta', f6Desc:'Ku daryeel caafimaadka maskaxda iyo jirka.',
+    dashboard:'Guriga', children:'Carruurta', tasks:'Hawlaha', meals:'Qorshe Cunto',
+    health:'Caafimaad', healthTrack:'Raacaadka Caafimaadka', pregnancyTrack:'Uur & Caado',
+    selfCare:'Daryeel Nafs', settings:'Goobaha', logout:'Ka bax',
+    mother:'Hooyo', main:'Muhiimka', personal:'Shakhsiga',
+    todayTasks:'Hawlaha Maanta', todayMeals:'Cuntooyinka Maanta', myChildren:'Caruurta',
+    healthOverview:'Guud marka Caafimaadka', viewAll:'Dhammaan arag',
+    catChild:'Caruur', catHome:'Guriga', catSelf:'Nafs',
+    breakfast:'Quraac', lunch:'Qado', dinner:'Casho', snack:'Cunto Yar',
+    sleepQuality:'Tayada Hurdada', hydration:'Biyo Cabidda', mentalWellness:'Caafimaadka Maskaxda',
+    tasksDone:'Hawlaha la qabtay', mealsToday:'Cuntooyinka Maanta',
+    status:'Xaalada', sleep:'Hurda', activity:'Hawsha',
+    addChild:'Ku dar Ilmo', addTask:'Ku dar Hawl',
+    email:'Emailka', password:'Furaha Sirta', fullName:'Magaca Buuxa', language:'Luqadda',
+    createAccount:'Samee Xisaab', modalSub:'Saaxiibkaaga hooyo 🤱',
+    welcomeSub:'Waad awoowdaa hooyo! 4 hawlood maanta.',
+    profile:'Profile', darkMode:'Qaabka Madow',
+  },
+  ar: {
+    login:'تسجيل الدخول', register:'إنشاء حساب', getStarted:'ابدأ الآن',
+    heroTitle:'رفيقتك اليومية في الأمومة',
+    heroSub:'أديري شؤون أطفالك، صحتك، وجباتك، وعنايتك بنفسك — كلها في تطبيق واحد جميل.',
+    heroBadge:'مساعدك الذكي للأمهات',
+    featTitle:'كل ما تحتاجينه', featSub:'أدوات قوية مصنوعة بحب لكل أم',
+    f1Title:'إدارة الأطفال', f1Desc:'تتبعي أيام المدرسة والأنشطة والنوم وملاحظات الصحة.',
+    f2Title:'مخطط الوجبات', f2Desc:'خططي للإفطار والغداء والعشاء لك وعائلتك.',
+    f3Title:'تتبع الصحة', f3Desc:'سجلي الأعراض والأدوية وملاحظات الطبيب.',
+    f4Title:'الدورة والحمل', f4Desc:'تتبعي الدورات وأسابيع الحمل وإرضاع الثدي.',
+    f5Title:'المهام اليومية', f5Desc:'أنشئي تذكيرات مرتبة بالوقت.',
+    f6Title:'العناية بالنفس', f6Desc:'اعتني بصحتك النفسية والجسدية.',
+    dashboard:'لوحة التحكم', children:'الأطفال', tasks:'المهام', meals:'مخطط الوجبات',
+    health:'الصحة', healthTrack:'تتبع الصحة', pregnancyTrack:'الحمل والدورة',
+    selfCare:'العناية بالنفس', settings:'الإعدادات', logout:'تسجيل الخروج',
+    mother:'أم', main:'الرئيسية', personal:'الشخصية',
+    todayTasks:'مهام اليوم', todayMeals:'وجبات اليوم', myChildren:'أطفالي',
+    healthOverview:'نظرة عامة على الصحة', viewAll:'عرض الكل',
+    catChild:'طفل', catHome:'المنزل', catSelf:'النفس',
+    breakfast:'الإفطار', lunch:'الغداء', dinner:'العشاء', snack:'وجبة خفيفة',
+    sleepQuality:'جودة النوم', hydration:'الترطيب', mentalWellness:'الصحة النفسية',
+    tasksDone:'المهام المنجزة', mealsToday:'وجبات اليوم',
+    status:'الحالة', sleep:'النوم', activity:'النشاط',
+    addChild:'إضافة طفل', addTask:'إضافة مهمة',
+    email:'البريد الإلكتروني', password:'كلمة المرور', fullName:'الاسم الكامل', language:'اللغة',
+    createAccount:'إنشاء حساب', modalSub:'رفيقتك في الأمومة 🤱',
+    welcomeSub:'لديك 4 مهام اليوم. استمري، أنت تقومين بعمل رائع!',
+    profile:'الملف الشخصي', darkMode:'الوضع الداكن',
+  }
+};
+
+let currentLang = 'en';
+let isDark = true;
+let currentPage = 'dashboard';
+let userName = 'Hooyo';
+
+// ══ PARTICLES ══
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 8 + 3;
+    p.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*10+8}s;
+      animation-delay:${Math.random()*10}s;
+      background:${Math.random()>.5?'var(--pink)':'var(--purple)'};
+      opacity:0;
+    `;
+    container.appendChild(p);
+  }
+}
+
+// ══ THEME ══
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  const icon1 = document.getElementById('themeIcon');
+  const icon2 = document.getElementById('themeIcon2');
+  const toggle = document.getElementById('themeToggle');
+  const cls = isDark ? 'fa-moon' : 'fa-sun';
+  if(icon1) { icon1.className = `fas ${cls}`; }
+  if(icon2) { icon2.className = `fas ${cls}`; }
+  if(toggle) { toggle.classList.toggle('on', isDark); }
+}
+
+// ══ LANGUAGE ══
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.setAttribute('lang', lang);
+  document.documentElement.setAttribute('data-lang', lang);
+  // sync all selects
+  document.querySelectorAll('select').forEach(s=>{
+    if(s.id==='langSelect'||s.id==='appLangSelect'||s.id==='regLang') s.value=lang;
+  });
+  // font
+  if(lang==='ar') {
+    document.body.style.fontFamily="'Cairo', sans-serif";
+  } else {
+    document.body.style.fontFamily="'DM Sans', sans-serif";
+  }
+  applyTranslations();
+}
+
+function applyTranslations() {
+  const d = T[currentLang] || T.en;
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    if(d[key]) el.textContent = d[key];
+  });
+  // Update welcome
+  const wm = document.getElementById('welcomeMsg');
+  if(wm) {
+    const greets = { en:`Good morning, ${userName}! 🌅`, so:`Subah wanaagsan, ${userName}! 🌅`, ar:`صباح الخير، ${userName}! 🌅` };
+    wm.textContent = greets[currentLang] || greets.en;
+  }
+}
+
+// ══ AUTH MODAL ══
+function openModal(tab) {
+  document.getElementById('authModal').classList.add('active');
+  switchTab(tab);
+}
+function closeModal() {
+  document.getElementById('authModal').classList.remove('active');
+}
+function switchTab(tab) {
+  document.getElementById('formLogin').style.display = tab==='login' ? '' : 'none';
+  document.getElementById('formRegister').style.display = tab==='register' ? '' : 'none';
+  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+  document.getElementById('tabReg').classList.toggle('active', tab==='register');
+}
+
+// Old fake login function removed - replaced with real API integration
+async function doRegister() {
+  const btn = document.querySelector('#formReg .btn-submit');
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPass').value;
+  const confirmPassword = document.getElementById('regPassConfirm').value;
+  const language = document.getElementById('regLang').value;
+
+  showFormError('formReg', '');
+
+  if (!name || !email || !password) {
+    showFormError('formReg', 'All fields are required.');
+    return;
+  }
+
+  if (password.length < 8) {
+    showFormError('formReg', 'Password must be at least 8 characters.');
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showFormError('formReg', 'Passwords do not match.');
+    return;
+  }
+
+  setButtonLoading(btn, true, 'Creating account...');
+
+  try {
+    const data = await api('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password, language, theme: 'dark' })
+    });
+
+    // Auto-login after successful registration
+    await doLoginWithCredentials(email, password);
+
+  } catch (err) {
+    showFormError('formReg', err.message || 'Registration failed');
+  } finally {
+    setButtonLoading(btn, false);
+  }
+}
+
+function launchApp() {
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').classList.add('active');
+  
+  // Use actual user data from API response
+  const user = getStoredUser();
+  const displayName = user ? user.name : 'User';
+  
+  document.getElementById('sidebarName').textContent = displayName;
+  document.getElementById('profileName').textContent = displayName;
+  const wm = document.getElementById('welcomeMsg');
+  const greets = { en:`Good morning, ${displayName}! 🌅`, so:`Subah wanaagsan, ${displayName}! 🌅`, ar:`صباح الخير، ${displayName}! 🌅` };
+  if(wm) wm.textContent = greets[currentLang] || greets.en;
+  applyTranslations();
+  showPage('dashboard');
+}
+
+function doLogout() {
+  clearStoredSession();
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('landing').style.display='';
+  showToast('Logged out', 'You have been successfully logged out');
+}
+
+// ══ NAVIGATION ══
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = document.getElementById(`page-${page}`);
+  if(target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll(`.nav-item`).forEach(n=>{
+    if(n.getAttribute('onclick') && n.getAttribute('onclick').includes(page)) {
+      n.classList.add('active');
+    }
+  });
+
+  const titles = {
+    dashboard:'Dashboard', children:'Children', tasks:'Tasks & Reminders',
+    meals:'Meal Planner', health:'Health Tracking', pregnancy:'Pregnancy & Period',
+    selfcare:'Self-Care', settings:'Settings'
+  };
+  const el = document.getElementById('pageTitle');
+  if(el) el.textContent = titles[page] || page;
+}
+
+// ══ SIDEBAR ══
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+// ══ TASKS ══
+function toggleTask(el) {
+  el.classList.toggle('done');
+  if(el.classList.contains('done')) {
+    el.innerHTML = '<i class="fas fa-check"></i>';
+    el.nextElementSibling.querySelector('.task-name').classList.add('done-text');
+  } else {
+    el.innerHTML = '';
+    el.nextElementSibling.querySelector('.task-name').classList.remove('done-text');
+  }
+}
+
+// ══ MEAL TABS ══
+function mealTab(btn, type) {
+  document.querySelectorAll('.meal-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ══ TOAST ══
+function showToast(title, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ══ PROFILE SAVE ══
+function saveProfile() {
+  const name = document.getElementById('pName').value;
+  const email = document.getElementById('pEmail').value;
+  if(name) {
+    userName = name;
+    document.getElementById('sidebarName').textContent = name;
+    document.getElementById('profileName').textContent = name;
+  }
+  if(email) document.getElementById('profileEmail').textContent = email;
+  showToast('✅ Saved!', 'Profile updated successfully.');
+}
+
+// ══ INIT ══
+createParticles();
+applyTranslations();
+
+// Keyboard shortcut: Esc closes modal
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+// Demo quick login on double-click logo
+document.querySelector('.logo-text')?.addEventListener('dblclick', ()=>{
+  userName = 'Hooyo Fadumo';
+  launchApp();
+});
+</script>
+<script>
+// ============================================================================
+// FLASK API INTEGRATION
+// ============================================================================
+const API_BASE = 'http://127.0.0.1:5000/api';
+const STORAGE_KEYS = {
+  token: 'mother_helper_token',
+  user: 'mother_helper_user',
+  role: 'mother_helper_role',
+  theme: 'mother_helper_theme',
+  language: 'mother_helper_language'
+};
+
+let currentUser = null;
+let appData = {
+  children: [],
+  tasks: [],
+  meals: [],
+  health: [],
+  pregnancy: [],
+  periods: [],
+  breastfeeding: [],
+  adminUsers: [],
+  adminStats: null,
+  adminReports: []
+};
+
+const integrationStyle = document.createElement('style');
+integrationStyle.textContent = `
+  .api-empty { color:var(--text2); font-size:.9rem; padding:18px; text-align:center; }
+  #authModal { overflow:auto; align-items:flex-start; padding:24px 0; }
+  #authModal .modal { max-height:calc(100vh - 48px); overflow:auto; }
+  .api-error { color:#ff6b8a; font-size:.85rem; margin-top:8px; min-height:18px; }
+  .btn-submit[disabled], .btn-add[disabled] { opacity:.7; cursor:not-allowed; }
+  .record-actions { display:flex; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+  .mini-btn { border:1px solid var(--border); background:var(--glass); color:var(--text); border-radius:8px; padding:8px 12px; cursor:pointer; font-size:.8rem; }
+  .mini-btn:hover { border-color:var(--pink); color:var(--pink); }
+  .mini-btn.danger:hover { border-color:#ff6b8a; color:#ff6b8a; }
+  .api-modal-overlay { position:fixed; inset:0; z-index:3000; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.58); padding:18px; }
+  .api-modal-overlay.active { display:flex; }
+  .api-modal { width:min(560px,100%); max-height:88vh; overflow:auto; background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow-lg); padding:22px; }
+  .api-modal-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; }
+  .api-modal-title { font-size:1.1rem; font-weight:700; }
+  .api-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .api-form-grid .full { grid-column:1/-1; }
+  @media (max-width:640px) { .api-form-grid { grid-template-columns:1fr; } .api-form-grid .full { grid-column:auto; } }
+`;
+document.head.appendChild(integrationStyle);
+
+function token() {
+  return localStorage.getItem(STORAGE_KEYS.token);
+}
+
+function getStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.user) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+function setStoredSession(accessToken, user) {
+  localStorage.setItem(STORAGE_KEYS.token, accessToken);
+  localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(user));
+  localStorage.setItem(STORAGE_KEYS.role, user.role || 'user');
+  currentUser = user;
+}
+
+function clearStoredSession() {
+  localStorage.removeItem(STORAGE_KEYS.token);
+  localStorage.removeItem(STORAGE_KEYS.user);
+  localStorage.removeItem(STORAGE_KEYS.role);
+  currentUser = null;
+}
+
+async function api(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (!(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+  if (token()) headers.Authorization = `Bearer ${token()}`;
+
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  
+  // Handle HTTP errors
+  if (!response.ok) {
+    const errorText = await response.text();
+    let errorMessage = 'Request failed';
+    
+    try {
+      const errorData = JSON.parse(errorText);
+      errorMessage = errorData.error || errorData.message || errorMessage;
+    } catch {
+      errorMessage = errorText || errorMessage;
+    }
+    
+    throw new Error(errorMessage);
+  }
+  
+  const text = await response.text();
+  const payload = text ? JSON.parse(text) : {};
+  
+  // Handle API success responses with proper error checking
+  if (payload.success === false) {
+    throw new Error(payload.message || 'Operation failed');
+  }
+  
+  return payload.data || payload;
+}
+
+function setButtonLoading(button, isLoading, label) {
+  if (!button) return;
+  if (isLoading) {
+    button.dataset.originalText = button.textContent;
+    button.textContent = label || 'Loading...';
+    button.disabled = true;
+  } else {
+    button.textContent = button.dataset.originalText || button.textContent;
+    button.disabled = false;
+  }
+}
+
+function showFormError(formId, message) {
+  const form = document.getElementById(formId);
+  if (!form) return;
+  let box = form.querySelector('.api-error');
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'api-error';
+    form.appendChild(box);
+  }
+  box.textContent = message || '';
+}
+
+function showLanding() {
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('landing').style.display = '';
+}
+
+function userDisplayName() {
+  return currentUser?.name || userName || 'Hooyo';
+}
+
+function syncUserUi() {
+  const user = currentUser || getStoredUser();
+  if (!user) return;
+  currentUser = user;
+  userName = user.name || 'Hooyo';
+  document.getElementById('sidebarName').textContent = user.name || 'Hooyo';
+  document.getElementById('profileName').textContent = user.name || 'Hooyo';
+  document.getElementById('profileEmail').textContent = user.email || '';
+  document.getElementById('pName').value = user.name || '';
+  document.getElementById('pEmail').value = user.email || '';
+  document.querySelectorAll('.sidebar-user-role').forEach(el => {
+    el.textContent = user.role === 'admin' ? 'Admin' : (T[currentLang]?.mother || 'Mother');
+  });
+  if (user.language) setLang(user.language, { skipSync: true });
+  if (user.theme) applyTheme(user.theme, { skipSync: true });
+  applyTranslations();
+}
+
+function launchApp() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+  ensureAdminUi();
+  syncUserUi();
+  showPage(currentUser?.role === 'admin' ? 'admin' : 'dashboard');
+  loadDashboardData();
+}
+
+async function doLogin() {
+  const btn = document.querySelector('#formLogin .btn-submit');
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+
+  showFormError('formLogin', '');
+
+  if (!email || !password) {
+    showFormError('formLogin', 'Email and password are required.');
+    return;
+  }
+
+  await doLoginWithCredentials(email, password, btn);
+}
+
+async function doLoginWithCredentials(email, password, buttonElement = null) {
+  const btn = buttonElement || document.querySelector('#formLogin .btn-submit');
+  setButtonLoading(btn, true, 'Logging in...');
+
+  try {
+    // Try normal user login first
+    let data = await api('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password })
+    });
+
+    // Save session and launch app
+    setStoredSession(data.access_token, data.user);
+    closeModal();
+    showToast('Welcome back', 'Your dashboard is loading...');
+    launchApp();
+
+  } catch (err) {
+    // If user login fails, try admin login
+    try {
+      let adminData = await api('/auth/admin-login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+      });
+
+      setStoredSession(adminData.access_token, adminData.user);
+      closeModal();
+      showToast('Admin access granted', 'Loading admin dashboard...');
+      launchApp();
+
+    } catch (adminErr) {
+      showFormError('formLogin', adminErr.message || 'Invalid credentials');
+    }
+  } finally {
+    setButtonLoading(btn, false);
+  }
+}
+
+async function doRegister() {
+  const btn = document.querySelector('#formRegister .btn-submit');
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPass').value;
+  const language = document.getElementById('regLang').value || 'en';
+  showFormError('formRegister', '');
+  if (!name || !email || !password) {
+    showFormError('formRegister', 'Name, email, and password are required.');
+    return;
+  }
+  setButtonLoading(btn, true, 'Creating...');
+  try {
+    await api('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password, language, theme: isDark ? 'dark' : 'light' })
+    });
+    const loginData = await api('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password })
+    });
+    setStoredSession(loginData.access_token, loginData.user);
+    closeModal();
+    showToast('Account created', 'Your dashboard is ready.');
+    launchApp();
+  } catch (err) {
+    showFormError('formRegister', err.message);
+  } finally {
+    setButtonLoading(btn, false);
+  }
+}
+
+function doLogout() {
+  clearStoredSession();
+  showLanding();
+  showToast('Logged out', 'You have been signed out.');
+}
+
+async function loadDashboardData() {
+  if (!token()) return;
+  try {
+    if (currentUser?.role === 'admin') {
+      const [users, stats, reports] = await Promise.all([
+        api('/admin/users'),
+        api('/admin/stats'),
+        api('/admin/reports')
+      ]);
+      appData.adminUsers = users.items || [];
+      appData.adminStats = stats;
+      appData.adminReports = reports.items || [];
+      renderAdmin();
+      return;
+    }
+
+    const [children, tasks, meals, health, pregnancy, periods, breastfeeding] = await Promise.all([
+      api('/children'),
+      api('/tasks'),
+      api('/meals'),
+      api('/health-records'),
+      api('/pregnancy'),
+      api('/periods'),
+      api('/breastfeeding')
+    ]);
+    appData.children = children.items || [];
+    appData.tasks = tasks.items || [];
+    appData.meals = meals.items || [];
+    appData.health = health.items || [];
+    appData.pregnancy = pregnancy.items || [];
+    appData.periods = periods.items || [];
+    appData.breastfeeding = breastfeeding.items || [];
+    renderUserData();
+  } catch (err) {
+    showToast('Could not load data', err.message);
+  }
+}
+
+function renderUserData() {
+  syncUserUi();
+  renderStats();
+  renderDashboardTasks();
+  renderDashboardMeals();
+  renderDashboardChildren();
+  renderChildrenPage();
+  renderTasksPage();
+  renderMealsPage();
+  renderHealthPage();
+  renderPregnancyPage();
+}
+
+function itemsHtml(items, renderer, empty = 'No records yet.') {
+  if (!items.length) return `<div class="api-empty">${empty}</div>`;
+  return items.map(renderer).join('');
+}
+
+function renderStats() {
+  const statVals = document.querySelectorAll('#page-dashboard .stat-val');
+  if (statVals[0]) statVals[0].textContent = appData.children.length;
+  if (statVals[1]) statVals[1].textContent = appData.tasks.filter(t => t.is_completed).length;
+  if (statVals[2]) statVals[2].textContent = appData.meals.length;
+  if (statVals[3]) statVals[3].textContent = appData.health.length;
+  const sub = document.querySelector('#page-dashboard [data-t="welcomeSub"]');
+  if (sub) sub.textContent = `You have ${appData.tasks.filter(t => !t.is_completed).length} open tasks.`;
+}
+
+function taskCategoryClass(category) {
+  if (category === 'home') return 'cat-home';
+  if (category === 'personal') return 'cat-self';
+  return 'cat-child';
+}
+
+function formatDateTime(value) {
+  if (!value) return 'No time set';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+function renderTaskItem(task) {
+  return `
+    <div class="task-item">
+      <div class="task-check ${task.is_completed ? 'done' : ''}" onclick="toggleTaskStatus(${task.id}, ${!task.is_completed})">${task.is_completed ? '<i class="fas fa-check"></i>' : ''}</div>
+      <div class="task-info">
+        <div class="task-name ${task.is_completed ? 'done-text' : ''}">${escapeHtml(task.title)}</div>
+        <div class="task-time">${formatDateTime(task.reminder_time || task.due_date)}</div>
+      </div>
+      <span class="task-cat ${taskCategoryClass(task.category)}">${escapeHtml(task.category)}</span>
+    </div>`;
+}
+
+function renderDashboardTasks() {
+  const body = document.querySelector('#page-dashboard .grid-2 .card:first-child .card-body');
+  if (body) body.innerHTML = itemsHtml(appData.tasks.slice(0, 5), renderTaskItem, 'No tasks yet.');
+}
+
+function renderDashboardMeals() {
+  const mealCards = document.querySelectorAll('#page-dashboard .grid-2 .card .card-title');
+  const title = Array.from(mealCards).find(el => el.getAttribute('data-t') === 'todayMeals');
+  const body = title?.closest('.card')?.querySelector('.card-body');
+  if (body) body.innerHTML = itemsHtml(appData.meals.slice(0, 5), renderMealRow, 'No meals planned.');
+}
+
+function renderMealRow(meal) {
+  return `
+    <div class="meal-row">
+      <div class="meal-type">${escapeHtml(meal.meal_type)}</div>
+      <div><span class="meal-emoji">🍽</span><span class="meal-name">${escapeHtml(meal.name)}</span></div>
+    </div>`;
+}
+
+function renderDashboardChildren() {
+  const title = Array.from(document.querySelectorAll('#page-dashboard .card-title')).find(el => el.getAttribute('data-t') === 'myChildren');
+  const body = title?.closest('.card')?.querySelector('.card-body');
+  if (body) body.innerHTML = itemsHtml(appData.children.slice(0, 4), renderChildSummary, 'No children added yet.');
+}
+
+function renderChildSummary(child) {
+  return `
+    <div class="child-card">
+      <div class="child-avatar">${child.gender === 'female' ? '👧' : '👦'}</div>
+      <div><div class="child-name">${escapeHtml(child.name)}</div><div class="child-detail">Age ${child.age}${child.school ? ' · ' + escapeHtml(child.school) : ''}</div></div>
+      <span class="child-badge">${child.health_notes ? 'Notes' : 'Healthy'}</span>
+    </div>`;
+}
+
+function renderChildrenPage() {
+  const page = document.getElementById('page-children');
+  if (!page) return;
+  page.querySelector('.children-header .btn-add').setAttribute('onclick', "openChildForm()");
+  const grid = page.querySelector('.grid-3');
+  grid.innerHTML = itemsHtml(appData.children, child => `
+    <div class="card">
+      <div class="card-body" style="text-align:center;padding:32px">
+        <div style="font-size:4rem;margin-bottom:16px">${child.gender === 'female' ? '👧' : '👦'}</div>
+        <h3 style="font-size:1.2rem;margin-bottom:4px">${escapeHtml(child.name)}</h3>
+        <p style="color:var(--text2);font-size:.85rem;margin-bottom:20px">Age ${child.age}${child.gender ? ' · ' + escapeHtml(child.gender) : ''}</p>
+        <div>
+          <div class="tracker-row"><span class="tracker-label">School</span><span class="tracker-val">${escapeHtml(child.school || 'Not set')}</span></div>
+          <div class="tracker-row"><span class="tracker-label">Activities</span><span class="tracker-val">${escapeHtml(child.activities || 'None')}</span></div>
+          <div class="tracker-row"><span class="tracker-label">Health</span><span class="tracker-val">${escapeHtml(child.health_notes || 'Healthy')}</span></div>
+        </div>
+        <div class="record-actions">
+          <button class="mini-btn" onclick="openChildForm(${child.id})">Edit</button>
+          <button class="mini-btn danger" onclick="deleteRecord('/children/${child.id}', 'Child deleted')">Delete</button>
+        </div>
+      </div>
+    </div>`, 'No children added yet.');
+}
+
+function renderTasksPage() {
+  const page = document.getElementById('page-tasks');
+  if (!page) return;
+  page.querySelector('.children-header .btn-add').setAttribute('onclick', "openTaskForm()");
+  const cards = page.querySelectorAll('.card-body');
+  if (cards[0]) cards[0].innerHTML = itemsHtml(appData.tasks.filter(t => !t.is_completed), renderTaskItem, 'No open tasks.');
+  if (cards[1]) cards[1].innerHTML = itemsHtml(appData.tasks.filter(t => t.is_completed), renderTaskItem, 'No completed tasks yet.');
+}
+
+function renderMealsPage() {
+  const page = document.getElementById('page-meals');
+  if (!page) return;
+  page.querySelector('.children-header .btn-add').setAttribute('onclick', "openMealForm()");
+  const grid = page.querySelector('.grid-2');
+  const grouped = ['child', 'mother', 'family'].map(target => `
+    <div class="card">
+      <div class="card-header"><span class="card-title">${target[0].toUpperCase() + target.slice(1)} Meals</span></div>
+      <div class="card-body">${itemsHtml(appData.meals.filter(m => m.target === target), meal => `
+        ${renderMealRow(meal)}
+        <div class="record-actions">
+          <button class="mini-btn" onclick="openMealForm(${meal.id})">Edit</button>
+          <button class="mini-btn danger" onclick="deleteRecord('/meals/${meal.id}', 'Meal deleted')">Delete</button>
+        </div>`, 'No meals planned.')}
+      </div>
+    </div>`);
+  grid.innerHTML = grouped.join('');
+}
+
+function renderHealthPage() {
+  const page = document.getElementById('page-health');
+  if (!page) return;
+  page.querySelector('.children-header .btn-add').setAttribute('onclick', "openHealthForm()");
+  const metricNums = page.querySelectorAll('.metric-num');
+  if (metricNums[0]) metricNums[0].textContent = appData.health.length;
+  const cards = page.querySelectorAll('.grid-2 .card-body');
+  const mother = appData.health.filter(h => h.subject === 'mother');
+  const child = appData.health.filter(h => h.subject === 'child');
+  if (cards[0]) cards[0].innerHTML = itemsHtml(mother, renderHealthRow, 'No mother health logs.');
+  if (cards[1]) cards[1].innerHTML = itemsHtml(child, renderHealthRow, 'No child health logs.');
+}
+
+function renderHealthRow(record) {
+  return `
+    <div class="tracker-row"><span class="tracker-label">${escapeHtml(record.subject)}</span><span class="tracker-val">${escapeHtml(record.symptoms || 'No symptoms')}</span></div>
+    <div class="tracker-row"><span class="tracker-label">Medication</span><span class="tracker-val">${escapeHtml(record.medications || 'None')}</span></div>
+    <div class="record-actions">
+      <button class="mini-btn" onclick="openHealthForm(${record.id})">Edit</button>
+      <button class="mini-btn danger" onclick="deleteRecord('/health-records/${record.id}', 'Health log deleted')">Delete</button>
+    </div>`;
+}
+
+function renderPregnancyPage() {
+  const page = document.getElementById('page-pregnancy');
+  if (!page) return;
+  const grid = page.querySelector('.grid-2');
+  const latestPregnancy = appData.pregnancy[0];
+  const latestPeriod = appData.periods[0];
+  grid.innerHTML = `
+    <div class="card">
+      <div class="card-header"><span class="card-title">Pregnancy Tracker</span><button class="mini-btn" onclick="openPregnancyForm()">Add</button></div>
+      <div class="card-body">${latestPregnancy ? `
+        <div style="text-align:center;padding:20px 0"><div style="font-size:2.5rem;font-weight:700">Week ${latestPregnancy.week}</div><p style="color:var(--text2)">${escapeHtml(latestPregnancy.status || 'No status')}</p></div>
+        <div class="tracker-row"><span class="tracker-label">Appointment</span><span class="tracker-val">${escapeHtml(latestPregnancy.appointment_date || 'Not set')}</span></div>
+      ` : '<div class="api-empty">No pregnancy records yet.</div>'}</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Period Tracker</span><button class="mini-btn" onclick="openPeriodForm()">Add</button></div>
+      <div class="card-body">${latestPeriod ? `
+        <div class="tracker-row"><span class="tracker-label">Last Period</span><span class="tracker-val">${escapeHtml(latestPeriod.start_date)}</span></div>
+        <div class="tracker-row"><span class="tracker-label">Cycle Length</span><span class="tracker-val">${latestPeriod.cycle_length} days</span></div>
+        <div class="tracker-row"><span class="tracker-label">Next Expected</span><span class="tracker-pill pill-pink">${escapeHtml(latestPeriod.predicted_next_start || 'Unknown')}</span></div>
+      ` : '<div class="api-empty">No period records yet.</div>'}</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Breastfeeding</span><button class="mini-btn" onclick="openBreastfeedingForm()">Add</button></div>
+      <div class="card-body">${itemsHtml(appData.breastfeeding.slice(0, 5), log => `
+        <div class="tracker-row"><span class="tracker-label">${escapeHtml(log.side || 'Feed')}</span><span class="tracker-val">${log.duration_minutes || 0} min</span></div>
+      `, 'No breastfeeding logs yet.')}</div>
+    </div>`;
+}
+
+function ensureAdminUi() {
+  if (currentUser?.role !== 'admin') return;
+  if (!document.getElementById('page-admin')) {
+    const nav = document.querySelector('.sidebar-nav');
+    const item = document.createElement('div');
+    item.className = 'nav-item';
+    item.setAttribute('onclick', "showPage('admin')");
+    item.innerHTML = '<i class="fas fa-user-shield"></i><span class="nav-label">Admin</span>';
+    nav.appendChild(item);
+
+    const page = document.createElement('div');
+    page.id = 'page-admin';
+    page.className = 'page';
+    page.innerHTML = `
+      <div class="children-header"><h2>Admin Dashboard</h2></div>
+      <div class="stats-row" id="adminStats"></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><span class="card-title">Users</span></div><div class="card-body" id="adminUsers"></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Reports</span></div><div class="card-body" id="adminReports"></div></div>
+      </div>`;
+    document.querySelector('.dash-body').appendChild(page);
+  }
+}
+
+function renderAdmin() {
+  ensureAdminUi();
+  const stats = appData.adminStats || {};
+  document.getElementById('adminStats').innerHTML = [
+    ['Users', stats.total_users || 0, 'fa-users'],
+    ['Children', stats.total_children || 0, 'fa-child'],
+    ['Tasks', stats.total_tasks || 0, 'fa-check'],
+    ['Open Reports', stats.reports_open || 0, 'fa-flag']
+  ].map(([label, value, icon]) => `
+    <div class="stat-card"><div class="stat-icon purple"><i class="fas ${icon}"></i></div><div><div class="stat-val">${value}</div><div class="stat-lbl">${label}</div></div></div>
+  `).join('');
+  document.getElementById('adminUsers').innerHTML = itemsHtml(appData.adminUsers, user => `
+    <div class="tracker-row">
+      <span class="tracker-label">${escapeHtml(user.name)}<br><small>${escapeHtml(user.email)}</small></span>
+      <span>
+        <button class="mini-btn" onclick="setUserStatus(${user.id}, ${!user.is_active})">${user.is_active ? 'Deactivate' : 'Activate'}</button>
+        <button class="mini-btn danger" onclick="deleteAdminUser(${user.id})">Delete</button>
+      </span>
+    </div>`, 'No users found.');
+  document.getElementById('adminReports').innerHTML = itemsHtml(appData.adminReports, report => `
+    <div class="tracker-row">
+      <span class="tracker-label">${escapeHtml(report.subject)}<br><small>${escapeHtml(report.status)}</small></span>
+      <button class="mini-btn" onclick="resolveReport(${report.id})">Resolve</button>
+    </div>`, 'No reports found.');
+}
+
+function openApiModal(title, fields, onSubmit) {
+  let overlay = document.getElementById('apiCrudModal');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'apiCrudModal';
+    overlay.className = 'api-modal-overlay';
+    overlay.innerHTML = `
+      <div class="api-modal">
+        <div class="api-modal-header">
+          <div class="api-modal-title" id="apiModalTitle"></div>
+          <button class="modal-close" onclick="closeApiModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="apiCrudForm" class="api-form-grid"></form>
+      </div>`;
+    document.body.appendChild(overlay);
+  }
+  document.getElementById('apiModalTitle').textContent = title;
+  const form = document.getElementById('apiCrudForm');
+  form.innerHTML = fields.map(field => `
+    <div class="form-group ${field.full ? 'full' : ''}">
+      <label>${field.label}</label>
+      ${field.type === 'select' ? `
+        <select name="${field.name}">
+          ${(field.options || []).map(opt => `<option value="${opt.value}" ${String(field.value ?? '') === String(opt.value) ? 'selected' : ''}>${opt.label}</option>`).join('')}
+        </select>` : field.type === 'textarea' ? `
+        <textarea name="${field.name}" rows="3">${escapeHtml(field.value || '')}</textarea>` : `
+        <input type="${field.type || 'text'}" name="${field.name}" value="${escapeHtml(field.value || '')}" ${field.required ? 'required' : ''}/>`}
+    </div>`).join('') + `<div class="api-error full"></div><button class="btn-submit full" type="submit">Save</button>`;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const btn = form.querySelector('.btn-submit');
+    setButtonLoading(btn, true, 'Saving...');
+    try {
+      const payload = Object.fromEntries(new FormData(form).entries());
+      await onSubmit(payload);
+      closeApiModal();
+      await loadDashboardData();
+    } catch (err) {
+      form.querySelector('.api-error').textContent = err.message;
+    } finally {
+      setButtonLoading(btn, false);
+    }
+  };
+  overlay.classList.add('active');
+}
+
+function closeApiModal() {
+  document.getElementById('apiCrudModal')?.classList.remove('active');
+}
+
+function openChildForm(id) {
+  const child = appData.children.find(item => item.id === id) || {};
+  openApiModal(id ? 'Edit Child' : 'Add Child', [
+    { name:'name', label:'Name', value:child.name, required:true },
+    { name:'age', label:'Age', type:'number', value:child.age, required:true },
+    { name:'gender', label:'Gender', value:child.gender },
+    { name:'school', label:'School', value:child.school },
+    { name:'activities', label:'Activities', value:child.activities, full:true },
+    { name:'health_notes', label:'Health Notes', type:'textarea', value:child.health_notes, full:true }
+  ], payload => api(id ? `/children/${id}` : '/children', { method:id ? 'PUT' : 'POST', body:JSON.stringify({ ...payload, age:Number(payload.age) }) }));
+}
+
+function openTaskForm(id) {
+  const task = appData.tasks.find(item => item.id === id) || {};
+  openApiModal(id ? 'Edit Task' : 'Add Task', [
+    { name:'title', label:'Title', value:task.title, required:true, full:true },
+    { name:'category', label:'Category', type:'select', value:task.category || 'child care', options:[
+      { value:'child care', label:'Child care' }, { value:'home', label:'Home' }, { value:'personal', label:'Personal' }
+    ] },
+    { name:'due_date', label:'Due Date', type:'date', value:task.due_date },
+    { name:'description', label:'Description', type:'textarea', value:task.description, full:true }
+  ], payload => api(id ? `/tasks/${id}` : '/tasks', { method:id ? 'PUT' : 'POST', body:JSON.stringify(payload) }));
+}
+
+function openMealForm(id) {
+  const meal = appData.meals.find(item => item.id === id) || {};
+  openApiModal(id ? 'Edit Meal' : 'Add Meal', [
+    { name:'name', label:'Meal Name', value:meal.name, required:true, full:true },
+    { name:'target', label:'For', type:'select', value:meal.target || 'family', options:[
+      { value:'child', label:'Child' }, { value:'mother', label:'Mother' }, { value:'family', label:'Family' }
+    ] },
+    { name:'meal_type', label:'Meal Type', type:'select', value:meal.meal_type || 'breakfast', options:[
+      { value:'breakfast', label:'Breakfast' }, { value:'lunch', label:'Lunch' }, { value:'dinner', label:'Dinner' }
+    ] },
+    { name:'planned_for', label:'Planned For', type:'date', value:meal.planned_for },
+    { name:'notes', label:'Notes', type:'textarea', value:meal.notes, full:true }
+  ], payload => api(id ? `/meals/${id}` : '/meals', { method:id ? 'PUT' : 'POST', body:JSON.stringify(payload) }));
+}
+
+function openHealthForm(id) {
+  const record = appData.health.find(item => item.id === id) || {};
+  openApiModal(id ? 'Edit Health Log' : 'Add Health Log', [
+    { name:'subject', label:'Subject', type:'select', value:record.subject || 'mother', options:[
+      { value:'mother', label:'Mother' }, { value:'child', label:'Child' }
+    ] },
+    { name:'symptoms', label:'Symptoms', type:'textarea', value:record.symptoms, full:true },
+    { name:'medications', label:'Medications', type:'textarea', value:record.medications, full:true },
+    { name:'doctor_notes', label:'Doctor Notes', type:'textarea', value:record.doctor_notes, full:true }
+  ], payload => api(id ? `/health-records/${id}` : '/health-records', { method:id ? 'PUT' : 'POST', body:JSON.stringify(payload) }));
+}
+
+function openPregnancyForm() {
+  openApiModal('Add Pregnancy Record', [
+    { name:'week', label:'Week', type:'number', required:true },
+    { name:'status', label:'Status' },
+    { name:'appointment_date', label:'Appointment Date', type:'date' },
+    { name:'notes', label:'Notes', type:'textarea', full:true }
+  ], payload => api('/pregnancy', { method:'POST', body:JSON.stringify({ ...payload, week:Number(payload.week) }) }));
+}
+
+function openPeriodForm() {
+  openApiModal('Add Period Record', [
+    { name:'start_date', label:'Start Date', type:'date', required:true },
+    { name:'end_date', label:'End Date', type:'date' },
+    { name:'cycle_length', label:'Cycle Length', type:'number', value:28 },
+    { name:'notes', label:'Notes', type:'textarea', full:true }
+  ], payload => api('/periods', { method:'POST', body:JSON.stringify({ ...payload, cycle_length:Number(payload.cycle_length) }) }));
+}
+
+function openBreastfeedingForm() {
+  openApiModal('Add Breastfeeding Log', [
+    { name:'side', label:'Side', type:'select', options:[
+      { value:'left', label:'Left' }, { value:'right', label:'Right' }, { value:'both', label:'Both' }
+    ] },
+    { name:'duration_minutes', label:'Duration Minutes', type:'number', required:true },
+    { name:'notes', label:'Notes', type:'textarea', full:true }
+  ], payload => api('/breastfeeding', { method:'POST', body:JSON.stringify({ ...payload, duration_minutes:Number(payload.duration_minutes) }) }));
+}
+
+async function toggleTaskStatus(id, isCompleted) {
+  try {
+    await api(`/tasks/${id}`, { method:'PUT', body:JSON.stringify({ is_completed:isCompleted }) });
+    await loadDashboardData();
+  } catch (err) {
+    showToast('Task update failed', err.message);
+  }
+}
+
+async function deleteRecord(path, message) {
+  if (!confirm('Delete this record?')) return;
+  try {
+    await api(path, { method:'DELETE' });
+    showToast('Deleted', message || 'Record deleted.');
+    await loadDashboardData();
+  } catch (err) {
+    showToast('Delete failed', err.message);
+  }
+}
+
+async function setUserStatus(userId, isActive) {
+  try {
+    await api(`/admin/users/${userId}/status`, { method:'PATCH', body:JSON.stringify({ is_active:isActive }) });
+    await loadDashboardData();
+  } catch (err) {
+    showToast('Admin action failed', err.message);
+  }
+}
+
+async function deleteAdminUser(userId) {
+  if (!confirm('Delete this user?')) return;
+  try {
+    await api(`/admin/users/${userId}`, { method:'DELETE' });
+    await loadDashboardData();
+  } catch (err) {
+    showToast('Delete failed', err.message);
+  }
+}
+
+async function resolveReport(reportId) {
+  try {
+    await api(`/admin/reports/${reportId}/resolve`, { method:'PATCH' });
+    await loadDashboardData();
+  } catch (err) {
+    showToast('Report update failed', err.message);
+  }
+}
+
+async function saveProfile() {
+  const btn = event?.target;
+  const name = document.getElementById('pName').value.trim();
+  const theme = isDark ? 'dark' : 'light';
+  setButtonLoading(btn, true, 'Saving...');
+  try {
+    const user = await api('/users/profile', {
+      method:'PUT',
+      body:JSON.stringify({ name, language:currentLang, theme })
+    });
+    setStoredSession(token(), user);
+    syncUserUi();
+    showToast('Saved', 'Profile updated successfully.');
+  } catch (err) {
+    showToast('Profile update failed', err.message);
+  } finally {
+    setButtonLoading(btn, false);
+  }
+}
+
+function applyTheme(theme, options = {}) {
+  isDark = theme === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  const cls = isDark ? 'fa-moon' : 'fa-sun';
+  document.getElementById('themeIcon')?.setAttribute('class', `fas ${cls}`);
+  document.getElementById('themeIcon2')?.setAttribute('class', `fas ${cls}`);
+  document.getElementById('themeToggle')?.classList.toggle('on', isDark);
+  localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
+  if (!options.skipSync && token()) {
+    api('/users/profile', { method:'PUT', body:JSON.stringify({ theme:isDark ? 'dark' : 'light' }) })
+      .catch(err => showToast('Theme sync failed', err.message));
+  }
+}
+
+function toggleTheme() {
+  applyTheme(isDark ? 'light' : 'dark');
+}
+
+function setLang(lang, options = {}) {
+  currentLang = lang;
+  document.documentElement.setAttribute('lang', lang);
+  document.documentElement.setAttribute('data-lang', lang);
+  document.querySelectorAll('select').forEach(s => {
+    if (['langSelect', 'appLangSelect', 'regLang'].includes(s.id) || s.classList.contains('lang-select')) s.value = lang;
+  });
+  document.body.style.fontFamily = lang === 'ar' ? "'Cairo', sans-serif" : "'DM Sans', sans-serif";
+  localStorage.setItem(STORAGE_KEYS.language, lang);
+  applyTranslations();
+  if (!options.skipSync && token()) {
+    api('/users/profile', { method:'PUT', body:JSON.stringify({ language:lang }) })
+      .then(user => setStoredSession(token(), user))
+      .catch(err => showToast('Language sync failed', err.message));
+  }
+}
+
+function showPage(page) {
+  if (!token()) {
+    showLanding();
+    openModal('login');
+    return;
+  }
+  if (page === 'admin' && currentUser?.role !== 'admin') {
+    showToast('Access denied', 'Admin access is required.');
+    return;
+  }
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick')?.includes(page)) n.classList.add('active');
+  });
+  const titles = {
+    dashboard:'Dashboard', children:'Children', tasks:'Tasks & Reminders',
+    meals:'Meal Planner', health:'Health Tracking', pregnancy:'Pregnancy & Period',
+    selfcare:'Self-Care', settings:'Settings', admin:'Admin Dashboard'
+  };
+  document.getElementById('pageTitle').textContent = titles[page] || page;
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('mobile-open');
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  if (window.innerWidth <= 768) sidebar.classList.toggle('mobile-open');
+  else sidebar.classList.toggle('collapsed');
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'dark', { skipSync:true });
+  setLang(localStorage.getItem(STORAGE_KEYS.language) || 'en', { skipSync:true });
+  currentUser = getStoredUser();
+  if (!token() || !currentUser) return;
+  try {
+    const user = await api('/auth/me');
+    setStoredSession(token(), user);
+    launchApp();
+  } catch {
+    clearStoredSession();
+  }
+});
+</script>
+</body>
+</html>
